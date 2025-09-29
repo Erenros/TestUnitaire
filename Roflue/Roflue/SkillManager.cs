@@ -32,13 +32,13 @@ namespace FF7_Temporary
 
         public void UseSkill(Fighter caster, Fighter target, int index)
         {
-            if (caster._statsManager.GetStat(StatType.MP) < caster._skills[index].ManaCost)
+            if (caster._statsManager.GetActualStat(ActualStat.ACTUAL_MP) < caster._skills[index].ManaCost)
             {
                 Console.WriteLine($"{caster.Name} not enough mana for {caster._skills[index].Name} !");
                 return;
             }
 
-            caster._statsManager.SetStat(StatType.MP, -caster._skills[index].ManaCost);
+            caster._statsManager.SetActualStat(ActualStat.ACTUAL_MP, -caster._skills[index].ManaCost);
 
             switch (caster._skills[index].Name)
             {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace FF7_Temporary
 {
-    public enum StatType
+    public enum MaxStatType
     {
         HP,
         MP,
@@ -38,42 +38,43 @@ namespace FF7_Temporary
             _stats = new();
         }
 
-        private Dictionary<StatType, int> _stats;
-        public int GetStat(StatType stat) => _stats[stat];
-        public void SetStat(StatType stat, int value) => _stats[stat] = value;
+        private Dictionary<MaxStatType, int> _stats;
+        public int GetMaxStat(MaxStatType stat) => _stats[stat];
+        public void SetMaxStat(MaxStatType stat, int value) => _stats[stat] = value;
 
 
-        private Dictionary<StatType, int> _actualStats;
-        public int GetActualStat(StatType stat) => _actualStats[stat];
-        public void SetActualStat(StatType stat, int value) => _actualStats[stat] = value;
+        private Dictionary<ActualStat, int> _actualStats;
+        public int GetActualStat(ActualStat stat) => _actualStats[stat];
+        public void SetActualStat(ActualStat stat, int value) => _actualStats[stat] = value;
 
         private TypeComparator TypeComparator { get; set; }
 
 
         public void TakeDamage(int damage)
         {
-            _actualStats[StatType.HP] -= damage;
+            _actualStats[ActualStat.ACTUAL_HP] -= damage;
         }
 
         public void Heal(int added)
         {
-            _actualStats[StatType.HP] += added;
+            _actualStats[ActualStat.ACTUAL_HP] += added;
         }
 
         public void LevelUp()
         {
             //I prefer *= 1.1f but I ratio float values
             var keys = _stats.Keys.ToList();
-            foreach (var stat in keys)
+
+            for (int i = 0; i < keys.Count; i++)
             {
-                _stats[stat] = (int)(_stats[stat] + 5);
-                _actualStats[stat] = _stats[stat];
+                _stats[(MaxStatType)i] = (int)(_stats[(MaxStatType)i] + 5);
+                _actualStats[(ActualStat)i] = (int)(_actualStats[(ActualStat)i]);
             }
         }
 
         public void TempReduceStat()
-        {
-        
+        {   
+            
         }
     }
 }
