@@ -1,0 +1,54 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading.Tasks;
+using static FF7_Temporary.EntityManager;
+
+namespace FF7_Temporary
+{
+    internal class EntityManager
+    {
+        public enum entityType
+        {
+            PLAYER,
+            ENNEMI,
+            PNJ,
+            ITEM,
+            PROPS
+                //other object
+        }
+
+        private entityType _entityType;
+        public entityType GetEntityType() => _entityType;
+
+        public EntityManager() 
+        {
+            _entityList = new Dictionary<entityType, Entity> ();
+        }
+
+        private Dictionary<entityType, Entity> _entityList;
+
+        public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
+        {
+            if (entityTypeEnum == entityType.PLAYER && _entityList.Values.Any(e => e.EntityType == entityType.PLAYER))
+                throw new ArgumentException("Player already exist !!");
+
+            Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
+            _entityList.Add(entityTypeEnum, newEntity);
+            Console.WriteLine(newEntity.EntityType);
+        }
+
+        public Dictionary<entityType, Entity> GetEntityList() { return _entityList; }
+
+        public Entity GetPlayer()
+        {
+            if (_entityList.TryGetValue(entityType.PLAYER, out var player))
+            {
+                return player;
+            }
+            return null;
+        }
+    }
+}
