@@ -9,7 +9,7 @@ namespace FF7_Temporary
     public enum MaxStatType
     {
         HP,
-        MP,
+        MANA,
         ATTACK,
         DEFENSE,
         SPEED,
@@ -22,7 +22,7 @@ namespace FF7_Temporary
     public enum ActualStat
     {
         ACTUAL_HP,
-        ACTUAL_MP,
+        ACTUAL_MANA,
         ACTUAL_ATTACK,
         ACTUAL_DEFENSE,
         ACTUAL_SPEED,
@@ -35,12 +35,12 @@ namespace FF7_Temporary
     {
         public StatsManager() 
         {
-            _stats = new();
+            _maxStats = new();
         }
 
-        private Dictionary<MaxStatType, int> _stats;
-        public int GetMaxStat(MaxStatType stat) => _stats[stat];
-        public void SetMaxStat(MaxStatType stat, int value) => _stats[stat] = value;
+        private Dictionary<MaxStatType, int> _maxStats;
+        public int GetMaxStat(MaxStatType stat) => _maxStats[stat];
+        public void SetMaxStat(MaxStatType stat, int value) => _maxStats[stat] = value;
 
 
         private Dictionary<ActualStat, int> _actualStats;
@@ -52,7 +52,14 @@ namespace FF7_Temporary
 
         public void TakeDamage(int damage)
         {
+            if (damage <= 0) throw new ArgumentOutOfRangeException("Null damage or negatif damage isn't allowed here", nameof(damage));
+
+            if (damage > _maxStats[MaxStatType.HP]) damage = _maxStats[MaxStatType.HP];
+
             _actualStats[ActualStat.ACTUAL_HP] -= damage;
+
+            if (_actualStats[ActualStat.ACTUAL_HP] <= 0)
+                GameManager.Instance.GameOver();
         }
 
         public void Heal(int added)
@@ -63,18 +70,19 @@ namespace FF7_Temporary
         public void LevelUp()
         {
             //I prefer *= 1.1f but I ratio float values
-            var keys = _stats.Keys.ToList();
+            var keys = _maxStats.Keys.ToList();
 
             for (int i = 0; i < keys.Count; i++)
             {
-                _stats[(MaxStatType)i] = (int)(_stats[(MaxStatType)i] + 5);
+                _maxStats[(MaxStatType)i] = (int)(_maxStats[(MaxStatType)i] + 5);
                 _actualStats[(ActualStat)i] = (int)(_actualStats[(ActualStat)i]);
             }
         }
 
-        public void TempReduceStat()
-        {   
-            
+        public void AddStat(int added)
+        {
+            _actualStats[(ActualStat)added] += added;
         }
+
     }
 }

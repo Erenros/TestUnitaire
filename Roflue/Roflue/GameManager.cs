@@ -17,9 +17,11 @@ namespace FF7_Temporary
         Grid _grid;
         GameState _gameState;
 
-        
+        public static GameManager Instance { get; private set; }
+
         public void InitGame()
         {
+            Instance = this;
             _entityManager = new EntityManager();
             _gameState = new GameState();
         }

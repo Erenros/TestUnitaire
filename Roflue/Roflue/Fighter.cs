@@ -17,6 +17,7 @@ namespace FF7_Temporary
             _skillManager = new SkillManager();
             _skillManager.AddNewSkill(this, _skills[0], 0);
             _type = elementType;
+            _isDead = false;
         }
 
         protected FighterState _state { get; set; }

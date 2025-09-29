@@ -32,8 +32,8 @@ namespace FF7_Temporary
 
         public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
         {
-            if (entityTypeEnum == entityType.PLAYER && _entityList.Values.Any(e => e.EntityType == entityType.PLAYER))
-                throw new ArgumentException("Player already exist !!");
+            //if (entityTypeEnum == entityType.PLAYER && _entityList.Values.Any(e => e.EntityType == entityType.PLAYER))
+            //    throw new ArgumentException("Player already exist !!");
 
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
             _entityList.Add(entityTypeEnum, newEntity);
