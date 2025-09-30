@@ -78,10 +78,16 @@ namespace FF7_Temporary
         {
         }
 
-        public void GameOver()
-        {
-        }
+        //public void GameOver()
+        //{
+        //    //change this magic number
+        //    if (OnDead?.Invoke())
+        //    {
 
-        
+        //    }
+        //}
+
+        //public event Action OnDead;
+
     }
 }

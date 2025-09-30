@@ -26,13 +26,24 @@ namespace FF7_Temporary
         public SkillManager _skillManager { get; set; }
 
         public List<Skill> _skills { get; set; }
-        protected bool _isDead;
-
+        public bool _isDead { get; set; }
+        
         public ElementType _type;
 
         public void UseSkill(int id, Fighter target)
         {
             _skillManager.UseSkill(this, target, id);
         }
+
+        //public void Die()
+        //{
+        //    GameManager.GetInstance().OnDead += AddDeath();
+
+        //}
+
+        //public void AddDeath()
+        //{
+        //    return 1;
+        //}
     }
 }

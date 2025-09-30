@@ -17,17 +17,8 @@ namespace Roflue
         {
             _fighterOnEntityDictionary = 0;
 
-            EntityManager.GetInstance().CreateFighter("cheval lier", new Vector2(5,5), new Vector2(1, 1), ElementType.FIRE);
-            EntityManager.GetInstance().CreateFighter("magichien", new Vector2(10,5), new Vector2(2, 2), ElementType.GROUND);
-
-
-
-            //foreach (var entities in entitiesDictionary)
-            //{
-            //    if (entities.Key == entityType.FIGHTER) _fighterOnEntityDictionary++;
-            //}
-
-            //if (numberOfFighter != _fighterOnEntityDictionary) throw new Exception("Not create the same number ");
+            EntityManager.GetInstance().CreateKnight("cheval lier", new Vector2(5,5), new Vector2(1, 1), ElementType.FIRE);
+            EntityManager.GetInstance().CreateSorcerer("magichien", new Vector2(10,5), new Vector2(2, 2), ElementType.GROUND);
         }
         
         private Dictionary<entityType, Entity> entitiesDictionary = EntityManager.GetInstance().GetEntityDictionary();
@@ -35,13 +26,8 @@ namespace Roflue
         
         public void ChooseMove(int selectedMove)
         {
+            //an event on Menu call thi function
             throw new NotImplementedException();
-        }
-
-        public void OnGameOver()
-        {
-            throw new NotImplementedException();
-
         }
     }
 }

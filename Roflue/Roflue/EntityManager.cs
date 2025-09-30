@@ -13,7 +13,8 @@ namespace FF7_Temporary
         public enum entityType
         {
             PLAYER,
-            FIGHTER,
+            SORCERER,
+            KNIGHT,
             ENNEMI,
             PNJ,
             ITEM,
@@ -36,7 +37,7 @@ namespace FF7_Temporary
 
         public EntityManager() 
         {
-            _entityList = new Dictionary<entityType, Entity> ();
+            _entityList = new Dictionary<entityType, Entity>();
         }
 
         private Dictionary<entityType, Entity> _entityList;
@@ -51,9 +52,17 @@ namespace FF7_Temporary
             Console.WriteLine(newEntity.EntityType);
         }
 
-        public void CreateFighter(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        public void CreateKnight(string name, Vector2 pos, Vector2 scale, ElementType elementType)
         {
-            entityType entityTypeEnum = entityType.FIGHTER;
+            entityType entityTypeEnum = entityType.KNIGHT;
+            Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
+
+            _entityList.Add(entityTypeEnum, newEntity);
+        }
+
+        public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        {
+            entityType entityTypeEnum = entityType.SORCERER;
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
