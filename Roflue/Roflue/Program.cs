@@ -5,9 +5,7 @@ class Program
 {
     public static void Main()
     {
-        GameManager gm = new GameManager();
-
-        gm.InitGame();
-        gm.GameLoop();
+        GameManager.GetInstance().InitGame();
+        GameManager.GetInstance().GameLoop();
     }
 }

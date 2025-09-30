@@ -8,7 +8,7 @@ using static FF7_Temporary.EntityManager;
 
 namespace FF7_Temporary
 {
-    internal class GameManager
+    internal sealed class GameManager
     {
         
         public GameManager(){}
@@ -17,11 +17,18 @@ namespace FF7_Temporary
         Grid _grid;
         GameState _gameState;
 
-        public static GameManager Instance { get; private set; }
-
+        private static GameManager _instance;
+        public static GameManager GetInstance()
+        {
+            if (_instance == null)
+            {
+                _instance = new GameManager();
+            }
+            return _instance;
+        }
+        
         public void InitGame()
         {
-            Instance = this;
             _entityManager = new EntityManager();
             _gameState = new GameState();
         }
@@ -57,7 +64,7 @@ namespace FF7_Temporary
                     case GameState.GState.EXIT:
                         break;
                 }
-                _grid.UpdateGrid(_entityManager.GetEntityList());
+                _grid.UpdateGrid(_entityManager.GetEntityDictionary());
                 Console.WriteLine("a to quit game");
                 Console.WriteLine("zqsd to move");
                 inputPlayer = Console.ReadLine();

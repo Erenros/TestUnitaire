@@ -8,16 +8,27 @@ using static FF7_Temporary.EntityManager;
 
 namespace FF7_Temporary
 {
-    internal class EntityManager
+    internal sealed class EntityManager
     {
         public enum entityType
         {
             PLAYER,
+            FIGHTER,
             ENNEMI,
             PNJ,
             ITEM,
             PROPS
                 //other object
+        }
+
+        private static EntityManager _instance;
+        public static EntityManager GetInstance()
+        {
+            if (_instance == null)
+            {
+                _instance = new EntityManager();
+            }
+            return _instance;
         }
 
         private entityType _entityType;
@@ -40,7 +51,15 @@ namespace FF7_Temporary
             Console.WriteLine(newEntity.EntityType);
         }
 
-        public Dictionary<entityType, Entity> GetEntityList() { return _entityList; }
+        public void CreateFighter(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        {
+            entityType entityTypeEnum = entityType.FIGHTER;
+            Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
+
+            _entityList.Add(entityTypeEnum, newEntity);
+        }
+
+        public Dictionary<entityType, Entity> GetEntityDictionary() { return _entityList; }
 
         public Entity GetPlayer()
         {

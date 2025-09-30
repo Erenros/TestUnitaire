@@ -15,23 +15,24 @@ namespace Roflue
     {
         public PlayerTeam() 
         {
-            _playerFighters = new List<Fighter>();
-            numberOfFighter = 2;
+            _fighterOnEntityDictionary = 0;
 
-            for (int i = 0; i < numberOfFighter; i++)
-            {
-                _playerFighters.Add(new Fighter(0, "fighter " + i, new Vector2(2, 2), new Vector2(1, 1), entityType.PLAYER, ElementType.FIRE));
-            }
+            EntityManager.GetInstance().CreateFighter("cheval lier", new Vector2(5,5), new Vector2(1, 1), ElementType.FIRE);
+            EntityManager.GetInstance().CreateFighter("magichien", new Vector2(10,5), new Vector2(2, 2), ElementType.GROUND);
+
+
+
+            //foreach (var entities in entitiesDictionary)
+            //{
+            //    if (entities.Key == entityType.FIGHTER) _fighterOnEntityDictionary++;
+            //}
+
+            //if (numberOfFighter != _fighterOnEntityDictionary) throw new Exception("Not create the same number ");
         }
         
-        private int numberOfFighter;
-        public List<Fighter> _playerFighters { get; private set; }
-
-        public void SpawnCharacter()
-        {
-            throw new NotImplementedException();
-        }
-
+        private Dictionary<entityType, Entity> entitiesDictionary = EntityManager.GetInstance().GetEntityDictionary();
+        private int _fighterOnEntityDictionary;
+        
         public void ChooseMove(int selectedMove)
         {
             throw new NotImplementedException();
