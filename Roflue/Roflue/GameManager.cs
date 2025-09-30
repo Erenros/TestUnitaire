@@ -11,7 +11,13 @@ namespace FF7_Temporary
     internal sealed class GameManager
     {
         
-        public GameManager(){}
+        public GameManager()
+        {
+            if (_instance != null)
+            {
+                //destroy this
+            }
+        }
 
         EntityManager _entityManager;
         Grid _grid;
