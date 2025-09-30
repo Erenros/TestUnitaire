@@ -47,9 +47,9 @@ namespace FF7_Temporary
             {
                 for (int x = 0; x < _width; x++)
                 {
-                    Console.Write(_grid[x,y]);
+                    //Console.Write(_grid[x,y]);
                 }
-                    Console.WriteLine();
+                    //Console.WriteLine();
             }
         }
 

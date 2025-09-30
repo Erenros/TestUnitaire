@@ -48,7 +48,7 @@ namespace FF7_Temporary
 
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
             _entityList.Add(entityTypeEnum, newEntity);
-            Console.WriteLine(newEntity.EntityType);
+            //Console.WriteLine(newEntity.EntityType);
         }
 
         public void CreateFighter(string name, Vector2 pos, Vector2 scale, ElementType elementType)

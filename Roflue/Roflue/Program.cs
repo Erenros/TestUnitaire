@@ -7,8 +7,6 @@ class Program
 {
     public static void Main()
     {
-
-
         GameManager.GetInstance().InitGame();
         GameManager.GetInstance().GameLoop();
     }

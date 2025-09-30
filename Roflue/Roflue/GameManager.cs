@@ -1,10 +1,15 @@
-﻿using System;
+﻿using ConsoleApp2;
+using Roflue;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using static FF7_Temporary.EntityManager;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace FF7_Temporary
 {
@@ -22,6 +27,9 @@ namespace FF7_Temporary
         EntityManager _entityManager;
         Grid _grid;
         GameState _gameState;
+        Map _gamemap;
+        ImageParser _imageParser;
+        MapRenderer _maprenderer;
 
         private static GameManager _instance;
         public static GameManager GetInstance()
@@ -37,6 +45,14 @@ namespace FF7_Temporary
         {
             _entityManager = new EntityManager();
             _gameState = new GameState();
+            _imageParser = new ImageParser();
+
+            _gamemap = _imageParser.Parse(@"\..\..\..\Src\MapTest.png");
+
+            _maprenderer = new MapRenderer(60, 30, _gamemap);
+            Console.SetWindowSize(60, 30);
+            Console.SetBufferSize(60, 30);
+            _maprenderer.printgame(30/2, 15, 50, 50);
         }
 
         public void GameLoop()
@@ -71,12 +87,21 @@ namespace FF7_Temporary
                         break;
                 }
                 _grid.UpdateGrid(_entityManager.GetEntityDictionary());
-                Console.WriteLine("a to quit game");
-                Console.WriteLine("zqsd to move");
+
+
+                //Console.WriteLine("a to quit game");
+                //Console.WriteLine("zqsd to move");
+                //inputPlayer = Console.ReadLine();
+                //if (inputPlayer == "a") break;
+                //if (inputPlayer == "d")
+                //    _entityManager.GetPlayer().Pos = new Vector2(2,2);
+
+                //UPDATE MAP
+
+
+                _maprenderer.printgame(15, 7, 10, 10);
                 inputPlayer = Console.ReadLine();
-                if (inputPlayer == "a") break;
-                if (inputPlayer == "d")
-                    _entityManager.GetPlayer().Pos = new Vector2(2,2);
+
             }
         }
 

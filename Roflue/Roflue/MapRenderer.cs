@@ -13,7 +13,7 @@ namespace Roflue
     {
         int _width;
         int _height;
-        List<Color> _map;
+        Map _map;
 
 
         int _iposx;
@@ -30,14 +30,16 @@ namespace Roflue
         string text;
         string basebackgroundColor;
 
-        public MapRenderer(int width,int height, List<Color> Map)
+        public MapRenderer(int wwidth,int wheight, Map Map)
         {
-            _height = height;
-            _width = width;
+            _height = wheight;
+            _width = wwidth;
             _map = Map;
+
+            basebackgroundColor = "\x1b[48;2;0;0;0m";
         }
 
-        void printgame(float sizex, float sizey, float posx, float posy)
+        public void printgame(float sizex, float sizey, float posx, float posy)
         {
 
             _iposx = (int)posx;
@@ -66,7 +68,7 @@ namespace Roflue
                         _stuckcamx = Math.Abs(j);
                     }
 
-                    Color pixel = _map[(i + _stuckcamy) * _width + (j + _stuckcamx)];
+                    Color pixel = _map.pixels[(i + _stuckcamy) * _map.Width + (j + _stuckcamx)];
                     _r = pixel.R;
                     _g = pixel.G;
                     _b = pixel.B;
