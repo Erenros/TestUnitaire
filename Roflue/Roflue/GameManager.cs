@@ -16,6 +16,7 @@ namespace FF7_Temporary
         EntityManager _entityManager;
         Grid _grid;
         GameState _gameState;
+        public int _numberOfDeath { get; private set; }
 
         private static GameManager _instance;
         public static GameManager GetInstance()
@@ -39,16 +40,9 @@ namespace FF7_Temporary
             _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
             _grid = new Grid(7, 3);
 
-            //foreach (var entity in _entityManager.GetEntityList().Values)
-            //{
-            //    int gx = (int)entity.Pos.X;
-            //    int gy = (int)entity.Pos.Y;
-
-            //    _grid.PlaceEntity(gx, gy, entity.Symbol);
-            //}
             string inputPlayer;
 
-            while (_gameState._actualGameState != GameState.GState.EXIT)
+            while(_gameState._actualGameState != GameState.GState.EXIT)
             {
                 _gameState.ChangeState(GameState.GState.EXIT);
                 switch (_gameState._actualGameState)
@@ -70,24 +64,27 @@ namespace FF7_Temporary
                 inputPlayer = Console.ReadLine();
                 if (inputPlayer == "a") break;
                 if (inputPlayer == "d")
-                    _entityManager.GetPlayer().Pos = new Vector2(2,2);
+                _entityManager.GetPlayer().Pos = new Vector2(2,2);
             }
+
+        }
+
+        public void AddDeath()
+        {
+            _numberOfDeath++;
+
+            if (_numberOfDeath >= EntityManager.GetInstance()._fighterOnEntityDictionary)
+                GameOver();
         }
 
         public void QuitGame()
         {
+
         }
 
-        //public void GameOver()
-        //{
-        //    //change this magic number
-        //    if (OnDead?.Invoke())
-        //    {
-
-        //    }
-        //}
-
-        //public event Action OnDead;
-
+        public void GameOver()
+        {
+            _gameState.ChangeState(GameState.GState.MAINMENU);
+        }
     }
 }
