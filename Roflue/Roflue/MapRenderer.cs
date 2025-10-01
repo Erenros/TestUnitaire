@@ -10,7 +10,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace Roflue
 {
-    internal class MapRenderer
+    internal class MapManager
     {
         int _width;
         int _height;
@@ -30,11 +30,12 @@ namespace Roflue
 
         string text;
         string basebackgroundColor;
+        string blackbackgroundColor;
 
         float _displaysizex;
         float _displaysizey;
 
-        public MapRenderer(int wwidth,int wheight, Map Map,float displayx,float displayy)
+        public MapManager(int wwidth,int wheight, Map Map,float displayx,float displayy)
         {
             _height = wheight;
             _width = wwidth;
@@ -43,7 +44,7 @@ namespace Roflue
             _displaysizex = displayx;
             _displaysizey = displayy;
 
-            basebackgroundColor = "\x1b[48;2;0;0;0m";
+            blackbackgroundColor = "\x1b[48;2;0;0;0m";
         }
 
         public Vector2 GetPlayerSpawnPoint()
@@ -72,7 +73,7 @@ namespace Roflue
             return spawnPoint;
         }
 
-        public void printgame(float posx, float posy)
+        public void printmap(float posx, float posy)
         {
 
             _iposx = (int)posx;
@@ -107,20 +108,40 @@ namespace Roflue
                     _g = pixel.G;
                     _b = pixel.B;
 
+
+                    text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
+
                     if (j == posx && i == posy) //hard coded player
                     {
                         _r = 255;
                         _g = 0;
                         _b = 0;
+
+
+                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "°°"; 
                     }
 
-                    text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
                     Console.Write(text);
                 }
-                Console.Write(basebackgroundColor);
+                Console.Write(blackbackgroundColor);
             }
             Console.Write("");
-            Console.SetCursorPosition(_width - 1, _height - 1);
+            Console.SetCursorPosition(0,0);
+        }
+
+        public bool HitWall(Vector2 pos)
+        {
+            Color pixel = _map.pixels[(int)pos.Y * _map.Width + (int)pos.X];
+            _r = pixel.R;
+            _g = pixel.G;
+            _b = pixel.B;
+
+            if (_r == 18 && _g == 16 && _b == 39)
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }

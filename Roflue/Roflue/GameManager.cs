@@ -29,7 +29,7 @@ namespace FF7_Temporary
         GameState _gameState;
         Map _gamemap;
         ImageParser _imageParser;
-        MapRenderer _maprenderer;
+        MapManager _mapmanager;
         InputManager _inputManager;
 
         private static GameManager _instance;
@@ -48,20 +48,25 @@ namespace FF7_Temporary
             _gameState = new GameState();
             _imageParser = new ImageParser();
             _inputManager = new InputManager();
+
+            System.Console.OutputEncoding = System.Text.Encoding.UTF8;
+
             _gamemap = _imageParser.Parse(@"\..\..\..\Src\MapTest.png");
 
             int WindowWidth = 60;
             int WindowHeight = 30;
 
-            _maprenderer = new MapRenderer(WindowWidth, WindowHeight, _gamemap, WindowWidth/4, WindowHeight/2);
+            _mapmanager = new MapManager(WindowWidth, WindowHeight, _gamemap, WindowWidth/4, WindowHeight/2);
             Console.SetWindowSize(WindowWidth, WindowHeight);
             Console.SetBufferSize(WindowWidth, WindowHeight);
+
+            Console.CursorVisible = false;
 
         }
 
         public void GameLoop()
         {
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _mapmanager.GetPlayerSpawnPoint(), new Vector2(1, 1));
             _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
             //_grid = new Grid(7, 3);
 
@@ -73,10 +78,15 @@ namespace FF7_Temporary
             //    _grid.PlaceEntity(gx, gy, entity.Symbol);
             //}
             string inputPlayer;
+            Entity Player = _entityManager.GetPlayer();
 
             while (_gameState._actualGameState != GameState.GState.EXIT)
             {
-                _gameState.ChangeState(GameState.GState.EXIT);
+                _gameState.ChangeState(GameState.GState.DUNGEON);
+                _gameState.ChangeState(GameState.GState.FIGHT);
+
+                _inputManager.HandleInput(_gameState._actualGameState);
+
                 switch (_gameState._actualGameState)
                 {
                     case GameState.GState.MAINMENU:
@@ -85,8 +95,18 @@ namespace FF7_Temporary
                         break;
                     case GameState.GState.DUNGEON:
 
+                        Player.Pos += _inputManager.moveInputs;
+                        if (_mapmanager.HitWall(Player.Pos))
+                        {
+                            Player.Pos -= _inputManager.moveInputs;
+                        }
+                        _mapmanager.printmap(Player.Pos.X, Player.Pos.Y);
                         break;
                     case GameState.GState.FIGHT:
+
+                        Console.Clear();
+                        Console.Write("⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢀⣀⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢀⡠⠤⠒⠒⠈⠉⠉⠉⠉⠉⠐⠒⠢⠤⣀⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⢀⣤⠖⠊⠉⠉⠉⠉⠙⠲⣄⠂⠂⠂⠌⠂⠂⠂⠂⠂⠂⠂⠂⣠⠞⠉⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠙⠢⣄⠂⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⢰⡟⠂⠂⠂⠂⠂⠂⠂⠂⠂⠸⣧⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣼⠁⠂⣀⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠘⣆⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⢻⡇⠂⠂⠂⠂⠂⠂⠂⠂⠂⢠⡿⠂⠂⠂⠂⠂⠂⠂⠂⠂⢸⡇⠂⠂⣴⣟⣷⣤⡀⠂⠂⠂⠂⠂⠂⠂⠂⠂⣀⣤⡄⠂⠂⢸⡆⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⢀⡼⠟⠂⠄⠂⠂⠂⠂⠂⠂⠂⠉⠻⢦⣀⠂⠂⠂⠂⠂⠂⠂⠘⣇⠂⠸⣟⣟⣟⣟⣟⣷⠂⠂⠂⠌⢤⣴⣾⣟⣟⣟⣟⠄⠂⣸⠁⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⣸⠋⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠉⠳⢦⣀⠂⠂⠂⠂⣴⠉⠂⠂⠉⠛⠛⠛⠛⠁⢠⣴⣧⡀⠘⠿⣟⣟⣟⠿⠛⠂⣰⠃⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⢿⡀⠂⠂⠂⠂⠂⠂⠂⠂⠂⡀⠂⠂⠂⠂⠂⠂⠂⠉⠳⢦⣄⠂⠙⠲⠤⣤⢤⡀⠂⠂⣀⠂⠉⠁⠙⠃⠂⠂⠂⠂⠂⠂⠂⠂⣸⠂⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠈⠻⢦⣄⣀⣀⣀⣀⣤⡴⠿⠷⣦⣄⡀⠂⠂⠂⠂⠂⠂⠂⠉⠓⢦⣤⡒⢻⠂⢹⣴⣟⣤⣀⣠⣏⣉⣉⣼⣷⠂⡔⢒⣶⠚⠋⡹⠒⠤⠤⠤⢤⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠈⠉⠉⠁⠂⠂⠂⠂⠂⠈⠙⠳⢦⣄⡀⠂⠂⠂⠂⠂⠂⠈⠙⠿⣄⢸⣟⡿⢿⣟⣟⣟⣟⣟⣟⣟⡟⠂⡼⠉⡦⠚⠓⠒⢦⡠⠆⠈⢧⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠁⠂⠂⠂⠂⠂⣀⡤⠶⠒⠛⢛⣟⣟⣶⣤⣀⡀⠂⠂⠂⠂⣸⣇⣙⠠⠤⣁⣉⣉⣉⣇⠠⠋⢀⠜⣠⠜⣅⠂⠂⠂⠂⠐⠄⠂⠂⠳⡀⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠁⠂⠂⠂⠂⢀⣏⠂⠂⢠⡞⠉⠂⠈⠙⠛⠿⠿⢶⣤⣴⣞⠉⠂⠈⠻⣤⣤⣤⣤⣤⢤⣤⣶⠿⠟⠉⣠⠏⠂⠂⠂⣀⠠⠘⠂⠂⠂⠳⡀\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣾⠂⠂⠂⣺⠧⠂⠂⠂⠂⠂⠂⠂⠂⠈⡇⠈⣷⠌⠂⠐⣟⣀⣤⡇⠂⢠⢤⣤⣤⠴⠊⢹⠌⢀⣀⠸⠥⣤⠆⠂⡂⠂⠂⢣\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢿⡀⠂⢸⠂⠂⠂⠈⠉⠑⠒⠢⠤⢤⡾⠤⣶⠁⠂⠂⣰⣏⣁⠴⣀⣀⠮⣤⠤⢤⠤⠊⠉⠁⠂⠂⠂⢠⠷⣑⠤⣀⣂⠤⠚\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣟⢀⡞⠓⠂⠤⣀⣀⠂⠂⠂⠂⣠⠃⣀⠿⠛⠒⠻⢵⣺⡓⠂⠌⣺⠤⡺⠛⠁⠂⠂⠂⠂⠂⠂⢀⠎⠂⠂⠉⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⡀⠄⠂⠂⠂⠛⢾⣦⣀⠂⠂⠂⠂⠉⠉⠉⡿⢉⡽⢿⠂⠌⢰⣶⢤⣈⠠⠬⢤⠗⠊⠂⠂⠂⠂⠂⠂⠂⡠⠔⠁⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠁⢀⠠⠐⠂⠂⠂⠂⠈⠉⠙⠛⠲⠶⠶⠶⠞⠛⠋⡤⠋⠉⠢⢄⡉⠢⠬⡷⠒⠁⠂⠂⠂⠂⠂⠂⢀⢴⠈⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠌⠈⠂⠂⠂⠂⠂⠠⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⡤⠋⠂⢀⡴⠒⠙⢤⠝⠉⠂⠂⠂⠂⠂⠂⢀⠤⢮⡁⠂⠙⠢⣀⠂⠂⠂⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⡞⠉⠂⠂⢠⡋⠂⡠⠊⠁⠂⠂⠂⠂⠂⠂⡠⠐⠁⠂⠂⠙⢦⡀⠂⠈⠓⠢⢄⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢀⡄⠂⠂⠯⡑⠂⠒⡩⠟⠁⠂⠂⠂⠂⠂⠂⡀⠔⠁⠂⠂⠂⠂⠂⠂⣐⣅⡀⢀⢀⡀⢼⡄⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢰⠁⠘⢄⠂⠂⢈⠡⠊⠂⠂⠂⠂⠂⠂⢀⠄⠊⠂⠂⠂⠂⢰⡮⣷⣄⠘⣫⡮⣧⠂⠂⠂⠈⠁⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠑⢄⡀⠁⠲⣁⠤⠄⢠⠂⠂⢀⠠⠊⠂⠂⠂⠂⠰⣫⣶⣄⠻⡮⡮⣆⠘⣫⡮⣇⠂⣴⡮⣷⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣀⣤⣴⣶⣶⣮⣦⣄⠂⠑⠢⢇⡠⠐⠁⠂⠂⠂⠂⠂⣶⣦⣌⡛⢿⣫⣾⣟⣟⣷⡮⡮⣫⣶⣫⡮⡏⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣠⣾⡮⡮⡮⡮⣟⣫⡮⣫⣟⡖⠤⢀⠈⠐⠂⠠⡤⠂⠂⠂⠂⠙⠻⢿⣫⡮⡮⡮⡮⡮⣟⣫⡮⡮⡮⣫⠇⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⣠⣶⣾⣫⡮⣫⣫⡮⣫⣟⣟⣿⣫⠟⠁⠂⠂⠈⠁⠂⠁⠂⠂⠂⠂⠂⠂⠂⠂⠻⡮⡮⡮⡮⡮⠿⢟⣛⣛⣛⡣⠂⠂⠂⠂⠂⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⣀⣤⣴⣾⡮⡮⡮⡮⣟⣟⣟⣿⣟⡿⠛⠛⠁⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠈⠙⢻⢋⣠⣾⠋⠉⠁⢕⠙⢦⡀⠂⠂⠂⠂\r\n⠂⠂⠂⠂⢀⣤⣶⣭⣥⣤⣍⡉⠛⢿⡮⡮⣫⡿⠿⠋⠁⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠈⢿⣟⣫⣧⢕⢕⢕⢕⢕⠙⠢⡀⠂⠂\r\n⠂⠂⠂⠂⣤⣛⣉⣉⡉⠛⠻⢿⣷⣄⣼⡿⠋⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢿⣿⣟⠷⠶⣒⣋⣭⣭⣭⣭⣢⠂\r\n⠂⠂⢀⠔⠈⠂⠂⠂⠈⠙⠢⣄⢻⣿⣿⠇⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢻⡏⣠⣶⣟⣫⡮⡮⡮⡮⣫⣏⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⢀⠽⠚⠉⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠛⠻⣫⡿⠋⠉⠂⠂⠂⠈⠻⠂\r\n⠂⠂⠂⠂⠂⠂⠂⠂⢀⠔⠁⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠂⠉⢃⠂⠂⠂⠂⠂⠂⠂⠁");
+                        
                         break;
                     case GameState.GState.EXIT:
                         break;
@@ -105,12 +125,6 @@ namespace FF7_Temporary
 
 
                 //_maprenderer.printgame(15, 7, 10, 10);
-
-                Vector2 PlayerPos = _entityManager.GetPlayer().Pos;
-
-                _maprenderer.printgame(PlayerPos.X, PlayerPos.Y);
-
-                inputPlayer = Console.ReadLine();
 
             }
         }
