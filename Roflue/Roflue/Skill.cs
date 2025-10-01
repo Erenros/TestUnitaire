@@ -11,21 +11,28 @@ namespace Roflue
         public enum AuthorizedFighter
         {
             PLAYER,
-            ENNEMI
+            ENNEMY
         }
                 
-        public Skill(string name, string description, int power, int accuracy, int manaCost, AuthorizedFighter authorizedFighter) 
+        public Skill(SkillManager.SkillName name, string description, int power, int accuracy, int manaCost, AuthorizedFighter authorizedFighter, ElementType elemType) 
         {
             ActualAuthorizedFighter = authorizedFighter;
+            Name = name;
+            Description = description;
+            Power = power;
+            Accuracy = accuracy;
+            ManaCost = manaCost;
+            ElemType = elemType;
         }
 
         public AuthorizedFighter ActualAuthorizedFighter { get; set; }
 
-        public string Name { get; set; }
+        public SkillManager.SkillName Name { get; set; }
         public string Description { get; set; }
         //public int Level { get; set; }
         public int Power { get; set; }
         public int Accuracy { get; set; }
         public int ManaCost { get; set; }
+        public ElementType ElemType { get; set; }
     }
 }
