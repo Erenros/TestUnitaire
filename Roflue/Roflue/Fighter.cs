@@ -13,15 +13,14 @@ namespace Roflue
     {
 
         public List<Skill> ListLearnedSkill { get; set; }
-        public SkillManager SkilManager { get; set; }
 
         public Fighter(int id, string name, Vector2 pos, Vector2 scale, entityType entityType, ElementType elementType) : base(id, name, pos, scale, entityType) 
         {
             ListLearnedSkill = new List<Skill>();
 
-            SkilManager = new SkillManager();
+            SkillManager = new SkillManager();
             StatsManager = new StatsManager(entityType);
-            SkilManager.LearnNewSkill(this, 0);
+            SkillManager.LearnNewSkill(this, 0);
             _elemType = elementType;
             IsDead = false;
         }
