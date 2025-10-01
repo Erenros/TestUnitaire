@@ -30,6 +30,7 @@ namespace FF7_Temporary
         Map _gamemap;
         ImageParser _imageParser;
         MapRenderer _maprenderer;
+        InputManager _inputManager;
 
         private static GameManager _instance;
         public static GameManager GetInstance()
@@ -46,20 +47,23 @@ namespace FF7_Temporary
             _entityManager = new EntityManager();
             _gameState = new GameState();
             _imageParser = new ImageParser();
-
+            _inputManager = new InputManager();
             _gamemap = _imageParser.Parse(@"\..\..\..\Src\MapTest.png");
 
-            _maprenderer = new MapRenderer(60, 30, _gamemap);
-            Console.SetWindowSize(60, 30);
-            Console.SetBufferSize(60, 30);
-            _maprenderer.printgame(30/2, 15, 50, 50);
+            int WindowWidth = 60;
+            int WindowHeight = 30;
+
+            _maprenderer = new MapRenderer(WindowWidth, WindowHeight, _gamemap, WindowWidth/4, WindowHeight/2);
+            Console.SetWindowSize(WindowWidth, WindowHeight);
+            Console.SetBufferSize(WindowWidth, WindowHeight);
+
         }
 
         public void GameLoop()
         {
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", new Vector2(0, 0), new Vector2(1, 1));
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
             _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
-            _grid = new Grid(7, 3);
+            //_grid = new Grid(7, 3);
 
             //foreach (var entity in _entityManager.GetEntityList().Values)
             //{
@@ -80,13 +84,14 @@ namespace FF7_Temporary
                     case GameState.GState.TEAMMENU:
                         break;
                     case GameState.GState.DUNGEON:
+
                         break;
                     case GameState.GState.FIGHT:
                         break;
                     case GameState.GState.EXIT:
                         break;
                 }
-                _grid.UpdateGrid(_entityManager.GetEntityDictionary());
+                //_grid.UpdateGrid(_entityManager.GetEntityDictionary());
 
 
                 //Console.WriteLine("a to quit game");
@@ -99,7 +104,12 @@ namespace FF7_Temporary
                 //UPDATE MAP
 
 
-                _maprenderer.printgame(15, 7, 10, 10);
+                //_maprenderer.printgame(15, 7, 10, 10);
+
+                Vector2 PlayerPos = _entityManager.GetPlayer().Pos;
+
+                _maprenderer.printgame(PlayerPos.X, PlayerPos.Y);
+
                 inputPlayer = Console.ReadLine();
 
             }
