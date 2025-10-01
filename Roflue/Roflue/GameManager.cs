@@ -11,6 +11,9 @@ using System.Threading.Tasks;
 using static FF7_Temporary.EntityManager;
 using static System.Net.Mime.MediaTypeNames;
 
+using GameConsole.MenusSystem;
+
+
 namespace FF7_Temporary
 {
     internal sealed class GameManager
@@ -31,6 +34,10 @@ namespace FF7_Temporary
         ImageParser _imageParser;
         MapRenderer _maprenderer;
         InputManager _inputManager;
+
+        //Modif Julien
+        MenuManager _menu;
+
 
         private static GameManager _instance;
         public static GameManager GetInstance()
@@ -57,63 +64,48 @@ namespace FF7_Temporary
             Console.SetWindowSize(WindowWidth, WindowHeight);
             Console.SetBufferSize(WindowWidth, WindowHeight);
 
+
+            //Modif Julien
+            // --- MENU (9 lignes en bas) ---
+            _menu = new MenuManager(menuHeight: 8);
+            _menu.Open();
+
+
         }
 
+
+        // Julien: Modification du GameLoop pour intégrer le Menu
         public void GameLoop()
         {
             _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
             _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
-            //_grid = new Grid(7, 3);
 
-            //foreach (var entity in _entityManager.GetEntityList().Values)
-            //{
-            //    int gx = (int)entity.Pos.X;
-            //    int gy = (int)entity.Pos.Y;
-
-            //    _grid.PlaceEntity(gx, gy, entity.Symbol);
-            //}
             string inputPlayer;
 
             while (_gameState._actualGameState != GameState.GState.EXIT)
             {
-                _gameState.ChangeState(GameState.GState.EXIT);
-                switch (_gameState._actualGameState)
+                // Map visible uniquement si le Menu PRINCIPAL est actif.
+                if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.Principal)
                 {
-                    case GameState.GState.MAINMENU:
-                        break;
-                    case GameState.GState.TEAMMENU:
-                        break;
-                    case GameState.GState.DUNGEON:
-
-                        break;
-                    case GameState.GState.FIGHT:
-                        break;
-                    case GameState.GState.EXIT:
-                        break;
+                    Vector2 playerPos = _entityManager.GetPlayer().Pos;
+                    _maprenderer.printgame(playerPos.X, playerPos.Y);
                 }
-                //_grid.UpdateGrid(_entityManager.GetEntityDictionary());
 
+                // --- INPUT MENU (non bloquant) ---
+                _menu?.PumpOnce();
 
-                //Console.WriteLine("a to quit game");
-                //Console.WriteLine("zqsd to move");
-                //inputPlayer = Console.ReadLine();
-                //if (inputPlayer == "a") break;
-                //if (inputPlayer == "d")
-                //    _entityManager.GetPlayer().Pos = new Vector2(2,2);
-
-                //UPDATE MAP
-
-
-                //_maprenderer.printgame(15, 7, 10, 10);
-
-                Vector2 PlayerPos = _entityManager.GetPlayer().Pos;
-
-                _maprenderer.printgame(PlayerPos.X, PlayerPos.Y);
-
-                inputPlayer = Console.ReadLine();
-
+                if (_menu == null || !_menu.IsOpen)
+                {
+                    inputPlayer = Console.ReadLine();
+                }
+                else
+                {
+                    System.Threading.Thread.Sleep(10);
+                }
             }
         }
+
+
 
         public void QuitGame()
         {
