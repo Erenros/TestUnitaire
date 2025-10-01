@@ -33,25 +33,44 @@ namespace Roflue
     }
     internal class StatsManager
     {
-        public StatsManager() 
+        public StatsManager(EntityManager.entityType entType) 
         {
-            _maxStats = new();
-            _actualStats = new();
+            _maxStats = new Dictionary<MaxStatType, float>();
+            _actualStats = new Dictionary<ActualStat, float>();
+
+            InitStatByEntityType(entType);
         }
 
-        private Dictionary<MaxStatType, int> _maxStats;
-        public int GetMaxStat(MaxStatType stat) => _maxStats[stat];
-        public void SetMaxStat(MaxStatType stat, int value) => _maxStats[stat] = value;
+        private Dictionary<MaxStatType, float> _maxStats;
+        public float GetMaxStat(MaxStatType stat) => _maxStats[stat];
+        public void SetMaxStat(MaxStatType stat, float value) => _maxStats[stat] = value;
 
 
-        private Dictionary<ActualStat, int> _actualStats;
-        public int GetActualStat(ActualStat stat) => _actualStats[stat];
-        public void SetActualStat(ActualStat stat, int value) => _actualStats[stat] = value;
+        private Dictionary<ActualStat, float> _actualStats;
+        public float GetActualStat(ActualStat stat) => _actualStats[stat];
+        public void SetActualStat(ActualStat stat, float value) => _actualStats[stat] = value;
 
         private TypeComparator TypeComparator { get;}
 
+        public void InitStatByEntityType(EntityManager.entityType entType)
+        {
+            if (entType == EntityManager.entityType.SORCERER)
+            {
+                _maxStats[MaxStatType.HP] = 100;
+                _maxStats[MaxStatType.MANA] = 100;
+                _maxStats[MaxStatType.ATTACK] = 100;
+                _maxStats[MaxStatType.DEFENSE] = 100;
+                _maxStats[MaxStatType.SPEED] = 100;
+                _maxStats[MaxStatType.ACCURACY] = 100;
+                _maxStats[MaxStatType.CRIT] = 100;
+                _maxStats[MaxStatType.CRITDAMAGE] = 100;
+                _maxStats[MaxStatType.XP] = 100;
 
-        public void TakeDamage(int damage)
+                _actualStats = Enum.GetValues(typeof(ActualStat)).Cast<ActualStat>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat]);
+            }
+        }
+
+        public void TakeDamage(float damage)
         {
             if (damage <= 0) throw new ArgumentOutOfRangeException("Null damage or negatif damage isn't allowed here", nameof(damage));
 
@@ -65,7 +84,7 @@ namespace Roflue
             }
         }
 
-        public void Heal(int added)
+        public void Heal(float added)
         {
             _actualStats[ActualStat.ACTUAL_HP] += added;
         }
@@ -75,16 +94,16 @@ namespace Roflue
             //I prefer *= 1.1f but I ratio float values
             var keys = _maxStats.Keys.ToList();
 
-            for (int i = 0; i < keys.Count; i++)
+            for (float i = 0; i < keys.Count; i++)
             {
-                _maxStats[(MaxStatType)i] = (int)(_maxStats[(MaxStatType)i] + 5);
-                _actualStats[(ActualStat)i] = (int)(_actualStats[(ActualStat)i]);
+                _maxStats[(MaxStatType)i] = (float)(_maxStats[(MaxStatType)i] + 5);
+                _actualStats[(ActualStat)i] = (float)(_actualStats[(ActualStat)i]);
             }
         }
 
-        public void AddStat(int added)
+        public void AddStat(ActualStat actualStatType, float added)
         {
-            _actualStats[(ActualStat)added] += added;
+            _actualStats[actualStatType] += added;
         }
 
     }
