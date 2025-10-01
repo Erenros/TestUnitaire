@@ -20,7 +20,6 @@ namespace Roflue
 
             SkillManager = new SkillManager();
             StatsManager = new StatsManager(entityType);
-            SkillManager.LearnNewSkill(this, 0);
             _elemType = elementType;
             IsDead = false;
         }
@@ -31,10 +30,5 @@ namespace Roflue
         public bool IsDead { get; set; }
         
         public ElementType _elemType;
-
-        public void UseSkill(int id, Fighter target)
-        {
-            SkillManager.UseSkill(this, target, id);
-        }
     }
 }

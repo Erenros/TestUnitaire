@@ -41,16 +41,11 @@ namespace Roflue
             _isPlayerTurn = true;
 
             sorcerer = _entityManager.GetSorcerer();
-
         }
 
         public void GameLoop()
         {
             Fighter sorcerer = _entityManager.GetSorcerer();
-            if (sorcerer != null)
-            {
-                sorcerer.SkillManager.LearnNewSkill(sorcerer, 0);
-            }
 
             Console.WriteLine(_entityManager.GetKnight().ID + " " + _entityManager.GetKnight().Name + " " + _entityManager.GetKnight().Pos + " " + _entityManager.GetKnight().Scale + " " + _entityManager.GetKnight().EntityType);
             Console.WriteLine("---------------------------------");
@@ -59,6 +54,7 @@ namespace Roflue
             sorcerer.Pos += new Vector2(1, 1);
             Console.WriteLine(sorcerer.ID + " " + sorcerer.Name + " " + sorcerer.Pos + " " + sorcerer.Scale + " " + sorcerer.EntityType);
 
+            _entityManager.GetKnight().StatsManager.Heal(10f);
 
             while (_gameState._actualGameState != GameState.GState.EXIT)
             {
@@ -69,7 +65,7 @@ namespace Roflue
                         PlayerWin();
                         Console.WriteLine(sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
                         FinishTurn();
-                            break;
+                        break;
                     case GameState.GState.TEAMMENU:
                         break;
                     case GameState.GState.DUNGEON:
@@ -112,7 +108,13 @@ namespace Roflue
             //_entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
             //_entityManager.GetSorcerer().StatsManager.LevelUp();
 
-            sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
+            //sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
+            sorcerer.SkillManager.LearnNewSkill(sorcerer, 1);
+            sorcerer.SkillManager.LearnNewSkill(sorcerer, 2);
+            sorcerer.SkillManager.LearnNewSkill(sorcerer, 0);
+            Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+            sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 3);
+            Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
 
             //_entityManager.GetSorcerer().StatsManager.Heal(10);
             //_gameState.ChangeState(GameState.GState.DUNGEON);

@@ -15,20 +15,23 @@ namespace Roflue
             AllSkills = new List<Skill>();
             AllSkills.Add(fireBall);
             AllSkills.Add(heal);
+            AllSkills.Add(trucDeOuf);
         }
 
         public enum SkillName
         {
-            Fireball,
-            Heal
+            FIREBALL,
+            HEAL,
+            TRUCDEOUF
         }
 
         public TypeComparator TypeComparator { get; private set; } = new();
 
         public List<Skill> AllSkills { get; set; }
 
-        Skill fireBall = new Skill(SkillName.Fireball, "Fireball inflict damage", 10, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.FIRE);
-        Skill heal = new Skill(SkillName.Heal, "Heal regain health", 5, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.WATER);
+        Skill fireBall = new Skill(SkillName.FIREBALL, "Fireball inflict damage", 10, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.FIRE);
+        Skill heal = new Skill(SkillName.HEAL, "Heal regain health", 5, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.WATER);
+        Skill trucDeOuf = new Skill(SkillName.TRUCDEOUF, "On est la hein", 1000, 100, 0, Skill.AuthorizedFighter.PLAYER, ElementType.GROUND);
         
 
         public void LearnNewSkill(Fighter fighter, int allSkillIndex)
@@ -55,17 +58,17 @@ namespace Roflue
                 return;
             }
 
-
             switch (caster.ListLearnedSkill[index].Name)
             {
-                case SkillName.Fireball:
+                case SkillName.FIREBALL:
                     FireBall(caster, target, index);
                     break;
-
-                case SkillName.Heal:
+                case SkillName.HEAL:
                     Heal(caster, target, index);
                     break;
-
+                case SkillName.TRUCDEOUF:
+                    TrucDeOuf(caster, target, index);
+                    break;
                 default:
                     break;
             }
@@ -87,6 +90,12 @@ namespace Roflue
         {
             Console.WriteLine($"{caster.Name} heal {target.Name} !");
             target.StatsManager.Heal(-caster.ListLearnedSkill[index].Power);
+        }
+
+        private void TrucDeOuf(Fighter caster, Fighter target, int index)
+        {
+            Console.WriteLine($"{caster.Name} deals too much damage on {target.Name} !");
+            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power);
         }
     }
 }

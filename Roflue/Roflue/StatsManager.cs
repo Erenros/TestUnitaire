@@ -62,8 +62,7 @@ namespace Roflue
                 _maxStats[MaxStatType.ACCURACY] = 1f;
                 _maxStats[MaxStatType.CRIT] = 0;
                 _maxStats[MaxStatType.CRITDAMAGE] = 1f;
-                _maxStats[MaxStatType.XP] = 0;
-
+                _maxStats[MaxStatType.XP] = 10;
             }
 
             if (entType == EntityManager.entityType.KNIGHT)
@@ -76,7 +75,7 @@ namespace Roflue
                 _maxStats[MaxStatType.ACCURACY] = 1f;
                 _maxStats[MaxStatType.CRIT] = 25;
                 _maxStats[MaxStatType.CRITDAMAGE] = 1.5f;
-                _maxStats[MaxStatType.XP] = 0;
+                _maxStats[MaxStatType.XP] = 10;
             }
 
             if (entType == EntityManager.entityType.ENNEMY)
@@ -89,10 +88,11 @@ namespace Roflue
                 _maxStats[MaxStatType.ACCURACY] = 1f;
                 _maxStats[MaxStatType.CRIT] = 25;
                 _maxStats[MaxStatType.CRITDAMAGE] = 1.5f;
-                _maxStats[MaxStatType.XP] = 0;
+                _maxStats[MaxStatType.XP] = 10;
             }
 
             _actualStats = Enum.GetValues(typeof(ActualStat)).Cast<ActualStat>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat]);
+            _actualStats[ActualStat.ACTUAL_XP] = 0;
         }
 
         public void TakeDamage(float damage)
