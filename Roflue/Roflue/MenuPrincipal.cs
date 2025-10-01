@@ -18,7 +18,7 @@ namespace GameConsole.MenusSystem
             FillMenuArea(ConsoleColor.Black, ConsoleColor.Gray);
 
             // Ligne 1 : 1  INVENTAIRE   2   EQUIPE   3   PARAMETRE
-            string line1 = "1   INVENTAIRE    2    EQUIPE    3    PARAMETRE";
+            string line1 = "1 :  INVENTAIRE    2 :   EQUIPE    3 :   PARAMETRE";
 
             // Ligne 2 : DEPLACEMENT:   Z  Q  S  D
             string line2 = "DEPLACEMENT:    Z    Q    S    D";
