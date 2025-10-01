@@ -29,11 +29,11 @@ namespace Roflue
     {
         public TypeComparator() { }
 
-        private int noDamagedMultiplier = 0;
-        //private int resistMultiplier = 0.5f;
-        private int _neutralMultiplier = 1;
-        private int _effectiveMultiplier = 2;
-        private int _ultraEffectiveMultiplier = 3;
+        private float _noDamagedMultiplier = 0f;
+        private float _resistMultiplier = 0.5f;
+        private float _neutralMultiplier = 1f;
+        private float _effectiveMultiplier = 2f;
+        private float _ultraEffectiveMultiplier = 3f;
 
         // for resistMultiplier, need float so damage is float and HP too...
 
@@ -48,18 +48,18 @@ namespace Roflue
 
         };
 
-        public int GetMultiplierByCompareType(ElementType skillType, ElementType targetType)
+        public float GetMultiplierByCompareType(ElementType skillType, ElementType targetType)
         {
             switch (_typeComparator[(int)skillType, (int)targetType])
             {
                 case DamageState.NODAMAGED:
-                    return noDamagedMultiplier;
+                    return _noDamagedMultiplier;
 
                 case DamageState.RESISTED:
-                    return _effectiveMultiplier;
+                    return _resistMultiplier;
 
-                //case DamageState.resistMultiplier:
-                //    return _neutralMultiplier;
+                case DamageState.NEUTRAL:
+                    return _neutralMultiplier;
 
                 case DamageState.EFFECTIVE:
                     return _effectiveMultiplier;
