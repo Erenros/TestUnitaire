@@ -19,6 +19,8 @@ namespace Roflue
 
         public bool _isPlayerTurn { get; private set; }
 
+        Fighter sorcerer;
+
         private static GameManager _instance;
         public static GameManager Instance
         {
@@ -37,16 +39,26 @@ namespace Roflue
             _entityManager = new EntityManager();
             _gameState = new GameState();
             _isPlayerTurn = true;
+
+            sorcerer = _entityManager.GetSorcerer();
+
         }
 
         public void GameLoop()
         {
+            Fighter sorcerer = _entityManager.GetSorcerer();
+            if (sorcerer != null)
+            {
+                sorcerer.SkillManager.LearnNewSkill(sorcerer, 0);
+            }
+
             Console.WriteLine(_entityManager.GetKnight().ID + " " + _entityManager.GetKnight().Name + " " + _entityManager.GetKnight().Pos + " " + _entityManager.GetKnight().Scale + " " + _entityManager.GetKnight().EntityType);
             Console.WriteLine("---------------------------------");
-            Console.WriteLine(_entityManager.GetSorcerer().ID + " " + _entityManager.GetSorcerer().Name + " " + _entityManager.GetSorcerer().Pos + " " + _entityManager.GetSorcerer().Scale + " " + _entityManager.GetSorcerer().EntityType);
+            Console.WriteLine(sorcerer.ID + " " + sorcerer.Name + " " + sorcerer.Pos + " " + sorcerer.Scale + " " + sorcerer.EntityType);
 
-            _entityManager.GetSorcerer().Pos += new Vector2(1, 1);
-            Console.WriteLine(_entityManager.GetSorcerer().ID + " " + _entityManager.GetSorcerer().Name + " " + _entityManager.GetSorcerer().Pos + " " + _entityManager.GetSorcerer().Scale + " " + _entityManager.GetSorcerer().EntityType);
+            sorcerer.Pos += new Vector2(1, 1);
+            Console.WriteLine(sorcerer.ID + " " + sorcerer.Name + " " + sorcerer.Pos + " " + sorcerer.Scale + " " + sorcerer.EntityType);
+
 
             while (_gameState._actualGameState != GameState.GState.EXIT)
             {
@@ -55,7 +67,7 @@ namespace Roflue
                     case GameState.GState.MAINMENU:
 
                         PlayerWin();
-                        Console.WriteLine(_entityManager.GetSorcerer().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+                        Console.WriteLine(sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
                         FinishTurn();
                             break;
                     case GameState.GState.TEAMMENU:
@@ -70,7 +82,6 @@ namespace Roflue
 
                 Console.ReadLine();
             }
-
         }
 
         public void FinishTurn()
@@ -98,7 +109,12 @@ namespace Roflue
 
         public void PlayerWin()
         {
-            _entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
+            //_entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
+            //_entityManager.GetSorcerer().StatsManager.LevelUp();
+
+            sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
+
+            //_entityManager.GetSorcerer().StatsManager.Heal(10);
             //_gameState.ChangeState(GameState.GState.DUNGEON);
         }
     }
