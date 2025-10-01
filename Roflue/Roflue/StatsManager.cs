@@ -35,9 +35,6 @@ namespace Roflue
     {
         public StatsManager(EntityManager.entityType entType) 
         {
-            _maxStats = new Dictionary<MaxStatType, float>();
-            _actualStats = new Dictionary<ActualStat, float>();
-
             InitStatByEntityType(entType);
         }
 
@@ -50,24 +47,52 @@ namespace Roflue
         public float GetActualStat(ActualStat stat) => _actualStats[stat];
         public void SetActualStat(ActualStat stat, float value) => _actualStats[stat] = value;
 
-        private TypeComparator TypeComparator { get;}
-
         public void InitStatByEntityType(EntityManager.entityType entType)
         {
+            _maxStats = new Dictionary<MaxStatType, float>();
+            _actualStats = new Dictionary<ActualStat, float>();
+
             if (entType == EntityManager.entityType.SORCERER)
             {
-                _maxStats[MaxStatType.HP] = 100;
+                _maxStats[MaxStatType.HP] = 50;
                 _maxStats[MaxStatType.MANA] = 100;
                 _maxStats[MaxStatType.ATTACK] = 100;
                 _maxStats[MaxStatType.DEFENSE] = 100;
                 _maxStats[MaxStatType.SPEED] = 100;
-                _maxStats[MaxStatType.ACCURACY] = 100;
-                _maxStats[MaxStatType.CRIT] = 100;
-                _maxStats[MaxStatType.CRITDAMAGE] = 100;
-                _maxStats[MaxStatType.XP] = 100;
+                _maxStats[MaxStatType.ACCURACY] = 1f;
+                _maxStats[MaxStatType.CRIT] = 0;
+                _maxStats[MaxStatType.CRITDAMAGE] = 1f;
+                _maxStats[MaxStatType.XP] = 0;
 
-                _actualStats = Enum.GetValues(typeof(ActualStat)).Cast<ActualStat>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat]);
             }
+
+            if (entType == EntityManager.entityType.KNIGHT)
+            {
+                _maxStats[MaxStatType.HP] = 100;
+                _maxStats[MaxStatType.MANA] = 50;
+                _maxStats[MaxStatType.ATTACK] = 100;
+                _maxStats[MaxStatType.DEFENSE] = 150;
+                _maxStats[MaxStatType.SPEED] = 80;
+                _maxStats[MaxStatType.ACCURACY] = 1f;
+                _maxStats[MaxStatType.CRIT] = 25;
+                _maxStats[MaxStatType.CRITDAMAGE] = 1.5f;
+                _maxStats[MaxStatType.XP] = 0;
+            }
+
+            if (entType == EntityManager.entityType.ENNEMY)
+            {
+                _maxStats[MaxStatType.HP] = 100;
+                _maxStats[MaxStatType.MANA] = 50;
+                _maxStats[MaxStatType.ATTACK] = 100;
+                _maxStats[MaxStatType.DEFENSE] = 150;
+                _maxStats[MaxStatType.SPEED] = 80;
+                _maxStats[MaxStatType.ACCURACY] = 1f;
+                _maxStats[MaxStatType.CRIT] = 25;
+                _maxStats[MaxStatType.CRITDAMAGE] = 1.5f;
+                _maxStats[MaxStatType.XP] = 0;
+            }
+
+            _actualStats = Enum.GetValues(typeof(ActualStat)).Cast<ActualStat>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat]);
         }
 
         public void TakeDamage(float damage)
@@ -91,14 +116,10 @@ namespace Roflue
 
         public void LevelUp()
         {
-            //I prefer *= 1.1f but I ratio float values
             var keys = _maxStats.Keys.ToList();
 
-            for (float i = 0; i < keys.Count; i++)
-            {
-                _maxStats[(MaxStatType)i] = (float)(_maxStats[(MaxStatType)i] + 5);
-                _actualStats[(ActualStat)i] = (float)(_actualStats[(ActualStat)i]);
-            }
+            _maxStats = Enum.GetValues(typeof(MaxStatType)).Cast<MaxStatType>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat] * 1.1f);
+            _actualStats = Enum.GetValues(typeof(ActualStat)).Cast<ActualStat>().ToDictionary(stat => stat, stat => _maxStats[(MaxStatType)stat]);
         }
 
         public void AddStat(ActualStat actualStatType, float added)
