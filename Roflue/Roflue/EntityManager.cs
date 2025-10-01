@@ -39,6 +39,8 @@ namespace FF7_Temporary
         public EntityManager() 
         {
             _entityList = new Dictionary<entityType, Entity>();
+            CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
+            CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
         }
 
         private Dictionary<entityType, Entity> _entityList;
@@ -52,6 +54,8 @@ namespace FF7_Temporary
             _entityList.Add(entityTypeEnum, newEntity);
             Console.WriteLine(newEntity.EntityType);
         }
+
+        
 
         public void CreateKnight(string name, Vector2 pos, Vector2 scale, ElementType elementType)
         {
