@@ -39,19 +39,15 @@ namespace Roflue
         public EntityManager() 
         {
             _entityList = new Dictionary<entityType, Entity>();
-            _fighterList = new Dictionary<entityType, Entity>();
+
             CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
             CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
         }
 
         private Dictionary<entityType, Entity> _entityList;
-        private Dictionary<entityType, Entity> _fighterList;
 
         public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
         {
-            //if (entityTypeEnum == entityType.PLAYER && _entityList.Values.Any(e => e.EntityType == entityType.PLAYER))
-            //    throw new ArgumentException("Player already exist !!");
-
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
             _entityList.Add(entityTypeEnum, newEntity);
             Console.WriteLine(newEntity.EntityType);
@@ -65,7 +61,6 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
-            _fighterList.Add(entityTypeEnum, newEntity);
         }
 
         public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
@@ -74,7 +69,6 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
-            _fighterList.Add(entityTypeEnum, newEntity);
         }
 
         public Dictionary<entityType, Entity> GetEntityDictionary() { return _entityList; }
@@ -84,6 +78,24 @@ namespace Roflue
             if (_entityList.TryGetValue(entityType.PLAYER, out var player))
             {
                 return player;
+            }
+            return null;
+        }
+
+        public Fighter GetKnight()
+        {
+            if (_entityList.TryGetValue(entityType.KNIGHT, out var knight))
+            {
+                return (Fighter)knight;
+            }
+            return null;
+        }
+
+        public Fighter GetSorcerer()
+        {
+            if (_entityList.TryGetValue(entityType.SORCERER, out var sorcerer))
+            {
+                return (Fighter)sorcerer;
             }
             return null;
         }
