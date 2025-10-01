@@ -12,36 +12,43 @@ namespace Roflue
     {
         public SkillManager() 
         {
-
+            AllSkills = new List<Skill>();
+            AllSkills.Add(fireBall);
         }
 
-        public void AddNewSkill(Fighter fighter, Skill skill, int index)
-        {
-            if (index < 0 || index > 3) throw new ArgumentOutOfRangeException("Fighter have only 4 skills", nameof(index));
+        public List<Skill> AllSkills { get; set; }
 
-            if (fighter.EntityType == entityType.PLAYER && skill.ActualAuthorizedFighter == Skill.AuthorizedFighter.PLAYER)
-            {
-                DeleteSkill(fighter, index);
-                fighter.Skills.Insert(index, skill);
-            }
+        Skill fireBall = new Skill("fireball", "Fireball inflict damage", 10, 100, 10, Skill.AuthorizedFighter.PLAYER);
+        Skill heal = new Skill("heal", "Heal regain health", 5, 100, 10, Skill.AuthorizedFighter.PLAYER);
+        
+
+        public void LearnNewSkill(Fighter fighter, int index)
+        {
+            //if (fighter.ListLearnedSkill[index] != null)
+            //    DeleteSkill(fighter, index);
+
+            if (fighter.EntityType == entityType.PLAYER && AllSkills[index].ActualAuthorizedFighter == Skill.AuthorizedFighter.ENNEMI) return;
+            if (fighter.EntityType == entityType.ENNEMI && AllSkills[index].ActualAuthorizedFighter == Skill.AuthorizedFighter.PLAYER) return;
+
+            fighter.ListLearnedSkill.Add(AllSkills[index]);
         }
 
         public void DeleteSkill(Fighter fighter, int index)
         {
-            fighter.Skills.RemoveAt(index);
+            fighter.ListLearnedSkill.RemoveAt(index);
         }
 
         public void UseSkill(Fighter caster, Fighter target, int index)
         {
-            if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster.Skills[index].ManaCost)
+            if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster.ListLearnedSkill[index].ManaCost)
             {
-                Console.WriteLine($"{caster.Name} not enough mana for {caster.Skills[index].Name} !");
+                Console.WriteLine($"{caster.Name} not enough mana for {caster.ListLearnedSkill[index].Name} !");
                 return;
             }
 
-            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.Skills[index].ManaCost);
+            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.ListLearnedSkill[index].ManaCost);
 
-            switch (caster.Skills[index].Name)
+            switch (caster.ListLearnedSkill[index].Name)
             {
                 case "Fireball":
                     FireBall(caster, target, index);
@@ -58,15 +65,15 @@ namespace Roflue
 
         private void FireBall(Fighter caster, Fighter target, int index)
         {
-            Console.WriteLine($"{caster.Name} cast {caster.Skills[index].Name} on {target.Name} !");
-            target.StatsManager.TakeDamage(caster.Skills[index].Power);
+            Console.WriteLine($"{caster.Name} cast {caster.ListLearnedSkill[index].Name} on {target.Name} !");
+            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power);
             //target.ApplyStatus("Burn");
         }
 
         private void Heal(Fighter caster, Fighter target, int index)
         {
             Console.WriteLine($"{caster.Name} heal {target.Name} !");
-            target.StatsManager.Heal(-caster.Skills[index].Power);
+            target.StatsManager.Heal(-caster.ListLearnedSkill[index].Power);
         }
     }
 }

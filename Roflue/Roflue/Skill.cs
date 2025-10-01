@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Roflue
 {
-    internal abstract class Skill
+    internal  class Skill
     {
         public enum AuthorizedFighter
         {
@@ -14,19 +14,18 @@ namespace Roflue
             ENNEMI
         }
                 
-        public Skill(AuthorizedFighter authorizedFighter) 
+        public Skill(string name, string description, int power, int accuracy, int manaCost, AuthorizedFighter authorizedFighter) 
         {
             ActualAuthorizedFighter = authorizedFighter;
         }
 
-        required public AuthorizedFighter ActualAuthorizedFighter { get; set; }
+        public AuthorizedFighter ActualAuthorizedFighter { get; set; }
 
         public string Name { get; set; }
         public string Description { get; set; }
         //public int Level { get; set; }
         public int Power { get; set; }
         public int Accuracy { get; set; }
-        public int Crit { get; set; }
         public int ManaCost { get; set; }
     }
 }

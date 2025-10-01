@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using static Roflue.EntityManager;
@@ -10,13 +11,18 @@ namespace Roflue
 {
     internal class Fighter : Entity
     {
+
+        public List<Skill> ListLearnedSkill { get; set; }
+        public SkillManager SManager { get; set; }
+
         public Fighter(int id, string name, Vector2 pos, Vector2 scale, entityType entityType, ElementType elementType) : base(id, name, pos, scale, entityType) 
         {
-            Skills = new List<Skill>();
-           
-            SkillManager = new SkillManager();
-            SkillManager.AddNewSkill(this, Skills[0], 0);
-            _type = elementType;
+
+            ListLearnedSkill = new List<Skill>();
+
+            SManager = new SkillManager();
+            SManager.LearnNewSkill(this, 0);
+            _elemType = elementType;
             IsDead = false;
         }
 
@@ -24,10 +30,9 @@ namespace Roflue
         public StatsManager StatsManager { get; private set; }
         public SkillManager SkillManager { get; private set; }
 
-        public List<Skill> Skills { get; set; }
         public bool IsDead { get; set; }
         
-        public ElementType _type;
+        public ElementType _elemType;
 
         public void UseSkill(int id, Fighter target)
         {

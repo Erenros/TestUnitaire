@@ -14,7 +14,6 @@ namespace Roflue
         public GameManager() { }
 
         EntityManager _entityManager;
-        Grid _grid;
         GameState _gameState;
         public int _numberOfDeath { get; private set; }
 
@@ -43,10 +42,6 @@ namespace Roflue
 
         public void GameLoop()
         {
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", new Vector2(0, 0), new Vector2(1, 1));
-            _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
-            _grid = new Grid(7, 3);
-
             string inputPlayer;
 
             while (_gameState._actualGameState != GameState.GState.EXIT)
@@ -65,13 +60,9 @@ namespace Roflue
                     case GameState.GState.EXIT:
                         break;
                 }
-                _grid.UpdateGrid(_entityManager.GetEntityDictionary());
-                Console.WriteLine("a to quit game");
-                Console.WriteLine("zqsd to move");
+                
                 inputPlayer = Console.ReadLine();
-                if (inputPlayer == "a") break;
-                if (inputPlayer == "d")
-                    _entityManager.GetPlayer().Pos = new Vector2(2, 2);
+                
             }
 
         }
