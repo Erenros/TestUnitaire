@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     internal class GameState
     {

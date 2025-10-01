@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.GameState;
+using static Roflue.GameState;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     public enum DamageState
     {

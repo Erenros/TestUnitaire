@@ -4,9 +4,9 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.EntityManager;
+using static Roflue.EntityManager;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     internal class Fighter : Entity
     {
