@@ -28,11 +28,11 @@ namespace FF7_Temporary
         private readonly bool[,] _stateTransitions =
         {
                  // To: MAINMENU, TEAMMENU, DUNGEON, FIGHT, EXIT
-    /* From MAINMENU */ { false,  false,     true,   false, true  },
-    /* From TEAMMENU */ { true,  false,    true,    false,  true  },
-    /* From DUNGEON */  { false,   true,     false,   true,  false  },
-    /* From FIGHT */    { false,  true,     true,    false, false  },
-    /* From EXIT */     { false,   false,     false,   false, false  }
+    /* From MAINMENU */ { false,  false,    true,    false, true  },
+    /* From TEAMMENU */ { true,   false,    true,    false, true  },
+    /* From DUNGEON */  { false,  true,     false,   true,  false  },
+    /* From FIGHT */    { true,   true,     true,    false, false  },
+    /* From EXIT */     { false,  false,    false,   false, false  }
 
         };
         public void ChangeState(GState toState)
