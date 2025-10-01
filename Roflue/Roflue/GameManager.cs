@@ -10,26 +10,30 @@ namespace Roflue
 {
     internal sealed class GameManager
     {
-        
-        public GameManager(){}
+
+        public GameManager() { }
 
         EntityManager _entityManager;
         Grid _grid;
         GameState _gameState;
         public int _numberOfDeath { get; private set; }
 
-        public bool _isPlayerTurn {  get; private set; }
+        public bool _isPlayerTurn { get; private set; }
 
         private static GameManager _instance;
-        public static GameManager GetInstance()
+        public static GameManager Instance
         {
-            if (_instance == null)
+            get
             {
-                _instance = new GameManager();
+
+                if (_instance == null)
+                {
+                    _instance = new GameManager();
+                }
+                return _instance;
             }
-            return _instance;
         }
-        
+
         public void InitGame()
         {
             _entityManager = new EntityManager();
@@ -45,7 +49,7 @@ namespace Roflue
 
             string inputPlayer;
 
-            while(_gameState._actualGameState != GameState.GState.EXIT)
+            while (_gameState._actualGameState != GameState.GState.EXIT)
             {
                 _gameState.ChangeState(GameState.GState.EXIT);
                 switch (_gameState._actualGameState)
@@ -67,7 +71,7 @@ namespace Roflue
                 inputPlayer = Console.ReadLine();
                 if (inputPlayer == "a") break;
                 if (inputPlayer == "d")
-                _entityManager.GetPlayer().Pos = new Vector2(2,2);
+                    _entityManager.GetPlayer().Pos = new Vector2(2, 2);
             }
 
         }

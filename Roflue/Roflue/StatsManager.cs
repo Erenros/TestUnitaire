@@ -36,6 +36,7 @@ namespace Roflue
         public StatsManager() 
         {
             _maxStats = new();
+            _actualStats = new();
         }
 
         private Dictionary<MaxStatType, int> _maxStats;
@@ -47,7 +48,7 @@ namespace Roflue
         public int GetActualStat(ActualStat stat) => _actualStats[stat];
         public void SetActualStat(ActualStat stat, int value) => _actualStats[stat] = value;
 
-        private TypeComparator TypeComparator { get; set; }
+        private TypeComparator TypeComparator { get;}
 
 
         public void TakeDamage(int damage)
@@ -60,7 +61,7 @@ namespace Roflue
 
             if (_actualStats[ActualStat.ACTUAL_HP] <= 0)
             {
-                GameManager.GetInstance().AddDeath();
+                GameManager.Instance.AddDeath();
             }
         }
 

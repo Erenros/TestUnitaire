@@ -22,26 +22,26 @@ namespace Roflue
             if (fighter.EntityType == entityType.PLAYER && skill.ActualAuthorizedFighter == Skill.AuthorizedFighter.PLAYER)
             {
                 DeleteSkill(fighter, index);
-                fighter._skills.Insert(index, skill);
+                fighter.Skills.Insert(index, skill);
             }
         }
 
         public void DeleteSkill(Fighter fighter, int index)
         {
-            fighter._skills.RemoveAt(index);
+            fighter.Skills.RemoveAt(index);
         }
 
         public void UseSkill(Fighter caster, Fighter target, int index)
         {
-            if (caster._statsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster._skills[index].ManaCost)
+            if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster.Skills[index].ManaCost)
             {
-                Console.WriteLine($"{caster.Name} not enough mana for {caster._skills[index].Name} !");
+                Console.WriteLine($"{caster.Name} not enough mana for {caster.Skills[index].Name} !");
                 return;
             }
 
-            caster._statsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster._skills[index].ManaCost);
+            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.Skills[index].ManaCost);
 
-            switch (caster._skills[index].Name)
+            switch (caster.Skills[index].Name)
             {
                 case "Fireball":
                     FireBall(caster, target, index);
@@ -58,15 +58,15 @@ namespace Roflue
 
         private void FireBall(Fighter caster, Fighter target, int index)
         {
-            Console.WriteLine($"{caster.Name} cast {caster._skills[index].Name} on {target.Name} !");
-            target._statsManager.TakeDamage(caster._skills[index].Power);
+            Console.WriteLine($"{caster.Name} cast {caster.Skills[index].Name} on {target.Name} !");
+            target.StatsManager.TakeDamage(caster.Skills[index].Power);
             //target.ApplyStatus("Burn");
         }
 
         private void Heal(Fighter caster, Fighter target, int index)
         {
             Console.WriteLine($"{caster.Name} heal {target.Name} !");
-            target._statsManager.Heal(-caster._skills[index].Power);
+            target.StatsManager.Heal(-caster.Skills[index].Power);
         }
     }
 }
