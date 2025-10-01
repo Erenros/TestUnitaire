@@ -39,11 +39,13 @@ namespace FF7_Temporary
         public EntityManager() 
         {
             _entityList = new Dictionary<entityType, Entity>();
+            _fighterList = new Dictionary<entityType, Entity>();
             CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
             CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
         }
 
         private Dictionary<entityType, Entity> _entityList;
+        private Dictionary<entityType, Entity> _fighterList;
 
         public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
         {
@@ -63,6 +65,7 @@ namespace FF7_Temporary
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+            _fighterList.Add(entityTypeEnum, newEntity);
         }
 
         public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
@@ -71,6 +74,7 @@ namespace FF7_Temporary
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+            _fighterList.Add(entityTypeEnum, newEntity);
         }
 
         public Dictionary<entityType, Entity> GetEntityDictionary() { return _entityList; }
