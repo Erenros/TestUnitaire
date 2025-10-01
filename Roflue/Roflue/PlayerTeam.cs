@@ -26,7 +26,7 @@ namespace Roflue
         
         public void ChooseMove(int selectedMove)
         {
-            //an event on Menu call thi function
+            //an event on Menu call this function
             throw new NotImplementedException();
         }
     }

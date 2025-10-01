@@ -34,6 +34,7 @@ namespace FF7_Temporary
 
         private entityType _entityType;
         public entityType GetEntityType() => _entityType;
+        public int _fighterOnEntityDictionary { get; set; }
 
         public EntityManager() 
         {

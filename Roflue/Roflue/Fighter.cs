@@ -34,16 +34,5 @@ namespace FF7_Temporary
         {
             _skillManager.UseSkill(this, target, id);
         }
-
-        //public void Die()
-        //{
-        //    GameManager.GetInstance().OnDead += AddDeath();
-
-        //}
-
-        //public void AddDeath()
-        //{
-        //    return 1;
-        //}
     }
 }

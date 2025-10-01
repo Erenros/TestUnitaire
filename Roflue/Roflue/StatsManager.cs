@@ -59,7 +59,9 @@ namespace FF7_Temporary
             _actualStats[ActualStat.ACTUAL_HP] -= damage;
 
             if (_actualStats[ActualStat.ACTUAL_HP] <= 0)
-                GameManager.GetInstance().GameOver();
+            {
+                GameManager.GetInstance().AddDeath();
+            }
         }
 
         public void Heal(int added)
