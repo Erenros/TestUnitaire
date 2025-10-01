@@ -14,23 +14,32 @@ namespace Roflue
         {
             AllSkills = new List<Skill>();
             AllSkills.Add(fireBall);
+            AllSkills.Add(heal);
         }
+
+        public enum SkillName
+        {
+            Fireball,
+            Heal
+        }
+
+        public TypeComparator TypeComparator { get; private set; } = new();
 
         public List<Skill> AllSkills { get; set; }
 
-        Skill fireBall = new Skill("fireball", "Fireball inflict damage", 10, 100, 10, Skill.AuthorizedFighter.PLAYER);
-        Skill heal = new Skill("heal", "Heal regain health", 5, 100, 10, Skill.AuthorizedFighter.PLAYER);
+        Skill fireBall = new Skill(SkillName.Fireball, "Fireball inflict damage", 10, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.FIRE);
+        Skill heal = new Skill(SkillName.Heal, "Heal regain health", 5, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.WATER);
         
 
-        public void LearnNewSkill(Fighter fighter, int index)
+        public void LearnNewSkill(Fighter fighter, int allSkillIndex)
         {
             //if (fighter.ListLearnedSkill[index] != null)
             //    DeleteSkill(fighter, index);
 
-            if (fighter.EntityType == entityType.PLAYER && AllSkills[index].ActualAuthorizedFighter == Skill.AuthorizedFighter.ENNEMI) return;
-            if (fighter.EntityType == entityType.ENNEMI && AllSkills[index].ActualAuthorizedFighter == Skill.AuthorizedFighter.PLAYER) return;
+            if (fighter.EntityType == entityType.PLAYER && AllSkills[allSkillIndex].ActualAuthorizedFighter == Skill.AuthorizedFighter.ENNEMY) return;
+            if (fighter.EntityType == entityType.ENNEMY && AllSkills[allSkillIndex].ActualAuthorizedFighter == Skill.AuthorizedFighter.PLAYER) return;
 
-            fighter.ListLearnedSkill.Add(AllSkills[index]);
+            fighter.ListLearnedSkill.Add(AllSkills[allSkillIndex]);
         }
 
         public void DeleteSkill(Fighter fighter, int index)
@@ -46,27 +55,31 @@ namespace Roflue
                 return;
             }
 
-            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.ListLearnedSkill[index].ManaCost);
 
             switch (caster.ListLearnedSkill[index].Name)
             {
-                case "Fireball":
+                case SkillName.Fireball:
                     FireBall(caster, target, index);
                     break;
 
-                case "Heal":
+                case SkillName.Heal:
                     Heal(caster, target, index);
                     break;
 
                 default:
                     break;
             }
+
+            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.ListLearnedSkill[index].ManaCost);
         }
 
         private void FireBall(Fighter caster, Fighter target, int index)
         {
             Console.WriteLine($"{caster.Name} cast {caster.ListLearnedSkill[index].Name} on {target.Name} !");
-            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power);
+
+            float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster._elemType, target._elemType);
+
+            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power * multiplierElem);
             //target.ApplyStatus("Burn");
         }
 
