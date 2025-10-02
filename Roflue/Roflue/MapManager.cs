@@ -100,10 +100,10 @@ namespace Roflue
             return spawnPoints;
         }
 
-        public void printmap(float posx, float posy)
+        public void printmap(Vector2 posPlayer, Vector2 posEnnemy) //To change for a list if ennemy
         {
-            _iposx = (int)posx;
-            _iposy = (int)posy;
+            _iposx = (int)posPlayer.X;
+            _iposy = (int)posPlayer.Y;
             _offsetx = (int)(_displaysizex / 2);
             _offsety = (int)(_displaysizey / 2);
             _stuckcamx = 0;
@@ -117,7 +117,7 @@ namespace Roflue
             {
                 Console.SetCursorPosition((int)(_width / 4), (int)(_height / 4) + (i - _iposy + _offsety));
                 
-                for (int j = _iposx - _offsetx; j < (_displaysizex + posx - _offsetx); j++) //Horizontal
+                for (int j = _iposx - _offsetx; j < (_displaysizex + _iposx - _offsetx); j++) //Horizontal
                 {
                     if (i < 0)
                     {
@@ -137,17 +137,28 @@ namespace Roflue
 
                     text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
 
-                    if (j == posx && i == posy) //hard coded player
+                    if (j == _iposx && i == _iposy) //hard coded player
+                    {
+                        _r = 0;
+                        _g = 0;
+                        _b = 255;
+
+
+                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "°°";
+                    }
+                    else if (j == posEnnemy.X && i == posEnnemy.Y) //hard coded ennemy
                     {
                         _r = 255;
                         _g = 0;
                         _b = 0;
 
 
-                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "°°"; 
+                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "òó";
                     }
 
-                    Console.Write(text);
+
+
+                        Console.Write(text);
                 }
                 Console.Write(blackbackgroundColor);
             }

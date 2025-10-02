@@ -15,8 +15,16 @@ namespace Roflue
 
         public void HandleInput(GameState.GState gameState, MenuManager menumanager)
         {
-            
-            ConsoleKey key = Console.ReadKey(true).Key;
+
+            ConsoleKey key = ConsoleKey.None;
+            moveInputs = Vector2.Zero;
+
+            if (!Console.KeyAvailable)
+            { 
+                return;
+            }
+
+            key = Console.ReadKey(true).Key;
 
             switch (gameState)
             {
@@ -42,10 +50,6 @@ namespace Roflue
             {
                 moveInputs.X = -1;
             }
-            else
-            {
-                moveInputs.X = 0;
-            }
 
             if (key == ConsoleKey.DownArrow) //Down_arrow
             {
@@ -54,10 +58,6 @@ namespace Roflue
             else if (key == ConsoleKey.UpArrow) //Up_arrow
             {
                 moveInputs.Y = -1;
-            }
-            else
-            {
-                moveInputs.Y = 0;
             }
         }
     }

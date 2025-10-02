@@ -41,7 +41,7 @@ namespace Roflue
 
             CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
             CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
-            //CreateEnnemy("MeGaMiNd", new Vector2(10, 5), new Vector2(2, 2), ElementType.ELECTRIC);
+            CreateEnnemy("MeGaMiNd", new Vector2(10, 5), new Vector2(2, 2), ElementType.ELECTRIC);
         }
 
         private Dictionary<entityType, Entity> _entityList;
@@ -61,6 +61,8 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+
+            FighterOnEntityDictionary++;
         }
 
         public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
@@ -69,6 +71,8 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+
+            FighterOnEntityDictionary++;
         }
 
         public void CreateEnnemy(string name, Vector2 pos, Vector2 scale, ElementType elementType)
