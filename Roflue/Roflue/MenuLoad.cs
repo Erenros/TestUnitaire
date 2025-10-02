@@ -44,9 +44,9 @@ namespace GameConsole.MenusSystem
             WriteAt(2, y++, "                      Enter: Load  |  Escape: Back");
         }
 
-        public override void HandleInput(ConsoleKeyInfo key)
+        public override void HandleInput(ConsoleKey key)
         {
-            if (key.Key == ConsoleKey.Escape)
+            if (key == ConsoleKey.Escape)
             {
                 Console.Clear();
                 Manager.SwitchMenu(MenuManager.IndexMenu.PARAMETER);
@@ -54,18 +54,18 @@ namespace GameConsole.MenusSystem
                 return;
             }
 
-            if (key.Key == ConsoleKey.UpArrow) { _selectedSlot = Math.Max(1, _selectedSlot - 1); Draw(); return; }
-            if (key.Key == ConsoleKey.DownArrow) { _selectedSlot = Math.Min(9, _selectedSlot + 1); Draw(); return; }
+            if (key == ConsoleKey.UpArrow) { _selectedSlot = Math.Max(1, _selectedSlot - 1); Draw(); return; }
+            if (key == ConsoleKey.DownArrow) { _selectedSlot = Math.Min(9, _selectedSlot + 1); Draw(); return; }
 
-            if (key.Key >= ConsoleKey.D1 && key.Key <= ConsoleKey.D9)
+            if (key >= ConsoleKey.D1 && key <= ConsoleKey.D9)
             {
-                _selectedSlot = (int)key.Key - (int)ConsoleKey.D0;
+                _selectedSlot = (int)key - (int)ConsoleKey.D0;
                 Draw();
 
                 return;
             }
 
-            if (key.Key == ConsoleKey.Enter)
+            if (key == ConsoleKey.Enter)
             {
                 bool ok = SaveSystem.TryLoad(_selectedSlot, GameManager.Instance);
                 _info = ok ? "Loading successful." : "Loading failed.";

@@ -27,9 +27,9 @@ namespace GameConsole.MenusSystem
             WriteAt(2, y, "Escape: Back");
         }
 
-        public override void HandleInput(ConsoleKeyInfo key)
+        public override void HandleInput(ConsoleKey key)
         {
-            switch (key.Key)
+            switch (key)
             {
                 case ConsoleKey.D1:
                 case ConsoleKey.NumPad1:

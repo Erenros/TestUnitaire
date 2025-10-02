@@ -1,4 +1,4 @@
-﻿using ConsoleApp2;
+using ConsoleApp2;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,7 +10,7 @@ using static System.Net.Mime.MediaTypeNames;
 
 namespace Roflue
 {
-    internal class MapRenderer
+    internal class MapManager
     {
         private int _width;
         private int _height;
@@ -29,11 +29,12 @@ namespace Roflue
 
         private string text;
         private string basebackgroundColor;
+        private string blackbackgroundColor;
 
         private float _displaysizex;
         private float _displaysizey;
 
-        public MapRenderer(int wwidth,int wheight, Map Map,float displayx,float displayy)
+        public MapManager(int wwidth,int wheight, Map Map,float displayx,float displayy)
         {
             _height = wheight;
             _width = wwidth;
@@ -42,7 +43,7 @@ namespace Roflue
             _displaysizex = displayx;
             _displaysizey = displayy;
 
-            basebackgroundColor = "\x1b[48;2;0;0;0m";
+            blackbackgroundColor = "\x1b[48;2;0;0;0m";
         }
 
         public Vector2 GetPlayerSpawnPoint()
@@ -58,7 +59,7 @@ namespace Roflue
                     _g = pixel.G;
                     _b = pixel.B;
 
-                    if (_r == 0 && _g == 255 && _b == 255)
+                    if (_r == 255 && _g == 254 && _b == 255)
                     {
                         spawnPoint.X = j;
                         spawnPoint.Y = i;
@@ -70,7 +71,36 @@ namespace Roflue
             return spawnPoint;
         }
 
-        public void printgame(float posx, float posy)
+        public List<Vector2> GetEnnemySpawnPoints()
+        {
+            List<Vector2> spawnPoints = new List<Vector2>();
+
+            for (int i = 0; i < _map.Height; i++)
+            {
+                for (int j = 0; j < _map.Width; j++)
+                {
+                    Color pixel = _map.Pixels[i * _map.Width + j];
+                    _r = pixel.R;
+                    _g = pixel.G;
+                    _b = pixel.B;
+
+                    if (_r == 254 && _g == 255 && _b == 255)
+                    {
+                        Vector2 spawnPoint = new Vector2();
+
+                        spawnPoint.X = j;
+                        spawnPoint.Y = i;
+
+                        spawnPoints.Add(spawnPoint);
+                    }
+                }
+            }
+
+            //Throw if spawnPoint isnt valable
+            return spawnPoints;
+        }
+
+        public void printmap(float posx, float posy)
         {
             _iposx = (int)posx;
             _iposy = (int)posy;
@@ -104,22 +134,41 @@ namespace Roflue
                     _g = pixel.G;
                     _b = pixel.B;
 
+
+                    text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
+
                     if (j == posx && i == posy) //hard coded player
                     {
                         _r = 255;
                         _g = 0;
                         _b = 0;
+
+
+                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "°°"; 
                     }
 
-                    text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
                     Console.Write(text);
                 }
-
-                Console.Write(basebackgroundColor);
+                Console.Write(blackbackgroundColor);
             }
 
             Console.Write("");
-            Console.SetCursorPosition(_width - 1, _height - 1);
+            Console.SetCursorPosition(0,0);
+        }
+
+        public bool HitWall(Vector2 pos)
+        {
+            Color pixel = _map.Pixels[(int)pos.Y * _map.Width + (int)pos.X];
+            _r = pixel.R;
+            _g = pixel.G;
+            _b = pixel.B;
+
+            if (_r == 18 && _g == 16 && _b == 39)
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }

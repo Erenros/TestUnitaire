@@ -69,9 +69,9 @@ namespace GameConsole.MenusSystem
                 WriteAt(2, line, _info);
         }
 
-        public override void HandleInput(ConsoleKeyInfo key)
+        public override void HandleInput(ConsoleKey key)
         {
-            if (key.Key == ConsoleKey.Escape)
+            if (key == ConsoleKey.Escape)
             {
                 Console.Clear();
                 Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
@@ -79,7 +79,7 @@ namespace GameConsole.MenusSystem
                 return;
             }
 
-            if (_slotToInvIndex.TryGetValue(key.Key, out var invIndex))
+            if (_slotToInvIndex.TryGetValue(key, out var invIndex))
             {
                 var inv = GameManager.Instance.GetInventoryRef();
                 var item = inv.GetItem(invIndex);

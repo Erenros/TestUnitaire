@@ -21,14 +21,14 @@ namespace GameConsole.MenusSystem
             Console.Write("[Escape] Back / [1] Input test");
         }
 
-        public override void HandleInput(ConsoleKeyInfo key)
+        public override void HandleInput(ConsoleKey key)
         {
-            if (key.Key == ConsoleKey.D1 || key.Key == ConsoleKey.NumPad1)
+            if (key == ConsoleKey.D1 || key == ConsoleKey.NumPad1)
             {
                 Console.SetCursorPosition(2, 6);
                 Console.Write("Yes, yes, I'm in the Team Menu.       ");
             }
-            else if (key.Key == ConsoleKey.Escape)
+            else if (key == ConsoleKey.Escape)
             {
                 Console.Clear();
                 Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
