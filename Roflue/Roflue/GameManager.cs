@@ -82,13 +82,6 @@ namespace Roflue
         {
             Fighter sorcerer = _entityManager.GetSorcerer();
 
-            Console.WriteLine(_knight.ID + " " + _knight.Name + " " + _knight.Pos + " " + _knight.Scale + " " + _knight.EntityType);
-            Console.WriteLine("---------------------------------");
-            Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
-
-            sorcerer.Pos += new Vector2(1, 1);
-            Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
-
             _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
 
             string inputPlayer;
