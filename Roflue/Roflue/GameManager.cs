@@ -53,13 +53,21 @@ namespace Roflue
 
         public void InitGame()
         {
-            _entityManager = new EntityManager();
+            _entityManager = EntityManager.GetInstance();
             _gameState = new GameState();
             _inventory = new Inventory();
 
             IsPlayerTurn = true;
 
             _sorcerer = _entityManager.GetSorcerer();
+
+            //Exemple, test pour voir si les skills sont bien appris
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 2);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 3);
+
+
             _knight = _entityManager.GetKnight();
             _ennemy = _entityManager.GetEnnemy();
 
@@ -198,8 +206,10 @@ namespace Roflue
         {
             IsPlayerTurn = true;
 
-            _entityManager = new EntityManager();
+            _entityManager = EntityManager.GetInstance();
             _sorcerer = _entityManager.GetSorcerer();
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+
             _knight = _entityManager.GetKnight();
             _ennemy = _entityManager.GetEnnemy();
 

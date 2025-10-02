@@ -87,5 +87,13 @@ namespace GameConsole.MenusSystem
             Console.ForegroundColor = oldFg;
             Console.BackgroundColor = oldBg;
         }
+
+        protected void WriteCenteredFull(string text, int rowY,
+            ConsoleColor? foreground = null, ConsoleColor? background = null)
+        {
+            int windowWidth = Console.WindowWidth;
+            int startX = Math.Max(1, (windowWidth - (text?.Length ?? 0)) / 2);
+            WriteAt(startX, rowY, text ?? string.Empty, foreground, background);
+        }
     }
 }
