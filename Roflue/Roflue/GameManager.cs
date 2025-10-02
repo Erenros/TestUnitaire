@@ -112,6 +112,7 @@ namespace Roflue
             sorcerer.SkillManager.LearnNewSkill(sorcerer, 1);
             sorcerer.SkillManager.LearnNewSkill(sorcerer, 2);
             sorcerer.SkillManager.LearnNewSkill(sorcerer, 0);
+            sorcerer.SkillManager.LearnNewSkill(sorcerer, 3);
             Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
             sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 3);
             Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
