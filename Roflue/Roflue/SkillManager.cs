@@ -64,8 +64,8 @@ namespace Roflue
         {
             if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster.ListLearnedSkill[index].ManaCost)
             {
-                Console.WriteLine($"{caster.Name} not enough mana for {caster.ListLearnedSkill[index].Name} !");
-                return;
+                Console.WriteLine($"{caster.Name} not enough mana for {caster.ListLearnedSkill[index].Name} ! Cast BasicAttack instead !");
+                BasicAttack(caster, target);
             }
 
             if (caster.ListLearnedSkill[index].Accuracy < rand.Next(101))
@@ -77,16 +77,16 @@ namespace Roflue
             switch (caster.ListLearnedSkill[index].Name)
             {
                 case SkillName.FIREBALL:
-                    FireBall(caster, target, index);
+                    FireBall(caster, target);
                     break;
                 case SkillName.HEAL:
-                    Heal(caster, target, index);
+                    Heal(caster, target);
                     break;
                 case SkillName.TRUCDEOUF:
-                    TrucDeOuf(caster, target, index);
+                    TrucDeOuf(caster, target);
                     break;
                 case SkillName.BASICATTACK:
-                    BasicAttack(caster, target, index);
+                    BasicAttack(caster, target);
                     break;
                 default:
                     break;
@@ -95,35 +95,35 @@ namespace Roflue
             caster.StatsManager.SetActualStat(ActualStat.ACTUAL_MANA, -caster.ListLearnedSkill[index].ManaCost);
         }
 
-        private void FireBall(Fighter caster, Fighter target, int index)
+        private void FireBall(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {caster.ListLearnedSkill[index].Name} on {target.Name} !");
+            Console.WriteLine($"{caster.Name} cast {_fireBall.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
-            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power * multiplierElem);
+            target.StatsManager.TakeDamage(_fireBall.Power * multiplierElem);
         }
 
-        private void Heal(Fighter caster, Fighter target, int index)
+        private void Heal(Fighter caster, Fighter target)
         {
             Console.WriteLine($"{caster.Name} heal {target.Name} !");
 
-            target.StatsManager.Heal(-caster.ListLearnedSkill[index].Power);
+            target.StatsManager.Heal(_heal.Power);
         }
 
-        private void TrucDeOuf(Fighter caster, Fighter target, int index)
+        private void TrucDeOuf(Fighter caster, Fighter target)
         {
             Console.WriteLine($"{caster.Name} deals too much damage on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
-            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power * multiplierElem);
+            target.StatsManager.TakeDamage(_trucDeOuf.Power * multiplierElem);
         }
 
-        private void BasicAttack(Fighter caster, Fighter target, int index)
+        private void BasicAttack(Fighter caster, Fighter target)
         {
             Console.WriteLine($"{caster.Name} deals small damage on {target.Name} !");
 
-            target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power);
+            target.StatsManager.TakeDamage(_basicAttack.Power);
         }
     }
 }
