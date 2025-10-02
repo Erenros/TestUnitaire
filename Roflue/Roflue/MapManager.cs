@@ -61,7 +61,7 @@ namespace Roflue
                     _g = pixel.G;
                     _b = pixel.B;
 
-                    if (_r == 0 && _g == 255 && _b == 255)
+                    if (_r == 255 && _g == 254 && _b == 255)
                     {
                         spawnPoint.X = j;
                         spawnPoint.Y = i;
@@ -71,6 +71,35 @@ namespace Roflue
 
             //Throw if spawnPoint isnt valable
             return spawnPoint;
+        }
+
+        public List<Vector2> GetEnnemySpawnPoints()
+        {
+            List<Vector2> spawnPoints = new List<Vector2>();
+
+            for (int i = 0; i < _map.Height; i++)
+            {
+                for (int j = 0; j < _map.Width; j++)
+                {
+                    Color pixel = _map.pixels[i * _map.Width + j];
+                    _r = pixel.R;
+                    _g = pixel.G;
+                    _b = pixel.B;
+
+                    if (_r == 254 && _g == 255 && _b == 255)
+                    {
+                        Vector2 spawnPoint = new Vector2();
+
+                        spawnPoint.X = j;
+                        spawnPoint.Y = i;
+
+                        spawnPoints.Add(spawnPoint);
+                    }
+                }
+            }
+
+            //Throw if spawnPoint isnt valable
+            return spawnPoints;
         }
 
         public void printmap(float posx, float posy)

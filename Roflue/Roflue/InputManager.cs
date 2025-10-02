@@ -24,9 +24,7 @@ namespace Roflue
                 case GameState.GState.TEAMMENU:
                     break;
                 case GameState.GState.DUNGEON:
-
                     ReadMoveInput(key);
-
                     break;
                 case GameState.GState.FIGHT:
                     break;
