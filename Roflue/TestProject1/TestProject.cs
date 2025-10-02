@@ -333,9 +333,9 @@ namespace Roflue
         public void TestBattleIsEnd()
         {
             GameManager.Instance.InitGame();
-            int before = GameManager.Instance._numberOfDeath;
+            int before = GameManager.Instance.NumberOfDeath;
             GameManager.Instance.AddDeath();
-            int after = GameManager.Instance._numberOfDeath;
+            int after = GameManager.Instance.NumberOfDeath;
 
             Assert.That(after, Is.EqualTo(before + 1));
         }
@@ -365,18 +365,18 @@ namespace Roflue
         {
             GameManager.Instance.InitGame();
 
-            Assert.That(GameManager.Instance._numberOfDeath, Is.EqualTo(0));
+            Assert.That(GameManager.Instance.NumberOfDeath, Is.EqualTo(0));
 
             GameManager.Instance.AddDeath();
 
-            Assert.That(GameManager.Instance._numberOfDeath, Is.GreaterThanOrEqualTo(1));
+            Assert.That(GameManager.Instance.NumberOfDeath, Is.GreaterThanOrEqualTo(1));
 
             {
                 var stateField = typeof(GameManager)
                     .GetField("_gameState", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                     ?.GetValue(GameManager.Instance) as dynamic;
 
-                Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.MAINMENU));
+                Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.EXPLORATION));
             }
         }
 
@@ -385,20 +385,20 @@ namespace Roflue
         {
             GameManager.Instance.InitGame();
 
-            var teamSize = EntityManager.GetInstance()._fighterOnEntityDictionary;
+            var teamSize = EntityManager.GetInstance().FighterOnEntityDictionary;
 
             for (int i = 0; i < teamSize; i++)
             {
                 GameManager.Instance.AddDeath();
             }
 
-            Assert.That(GameManager.Instance._numberOfDeath, Is.EqualTo(teamSize));
+            Assert.That(GameManager.Instance.NumberOfDeath, Is.EqualTo(teamSize));
 
             var stateField = typeof(GameManager)
                 .GetField("_gameState", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 ?.GetValue(GameManager.Instance) as dynamic;
 
-            Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.MAINMENU));
+            Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.EXPLORATION));
         }
 
 
