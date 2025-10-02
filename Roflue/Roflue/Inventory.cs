@@ -4,122 +4,114 @@ using System.Linq;
 
 namespace FF7_Temporary
 {
-    public readonly struct IndexItem
+    // Inventaire qui connaît tous les items dés le lancement du jeu.
+    // MenuInventaire n’affichera que ceux avec quantité > 0
+    public sealed class Inventory
     {
-        public int Index { get; }
-        public string Name { get; }
-
-        public IndexItem(int index, string name)
-        {
-            Index = index;
-            Name = name ?? string.Empty;
-        }
-
-        public override string ToString() => $"{Index}: {Name}";
-    }
-
-    internal sealed class Inventory
-    {
-        private const int MAX_UNIQUE_ITEMS = 9;
-        private readonly Dictionary<int, Item> _items = new();
-        private readonly Dictionary<int, int> _quantities = new();
+        private readonly Dictionary<int, Item> _itemsByIndex = new();           // index logique -> Item
         private readonly Dictionary<string, int> _indexByName = new(StringComparer.OrdinalIgnoreCase);
+        private int[] _quantities = Array.Empty<int>();
 
-        private int _nextIndex = 1;
+        public int CountKnownItems => _itemsByIndex.Count;
 
-        public int GetIndexByName(string name)
-            => string.IsNullOrWhiteSpace(name) ? -1 :
-               (_indexByName.TryGetValue(name, out var idx) ? idx : -1);
+        public Inventory() { }
 
-        //Renvoie le nom à partir de l'index, ou null
-        public string GetNameByIndex(int index)
-            => _items.TryGetValue(index, out var it) ? it.Name : null;
-
-        //Quantité possédée (0 si absent)
-        public int GetQuantity(int index)
-            => _quantities.TryGetValue(index, out var q) ? q : 0;
-
-        // Ajoute un item. sans doublons par nom. Retourne false si on dépasse 9 types.
-
-        public bool AddItem(Item item, int quantity = 1)
+        public void RegisterAllItems(IEnumerable<Item> allItems)
         {
-            if (item == null) throw new ArgumentNullException(nameof(item));
+            if (allItems is null) throw new ArgumentNullException(nameof(allItems));
+
+            _itemsByIndex.Clear();
+            _indexByName.Clear();
+
+            int idx = 0;
+            foreach (var it in allItems)
+            {
+                _itemsByIndex[idx] = it;
+                _indexByName[it.Name] = idx;
+                idx++;
+            }
+
+            _quantities = new int[_itemsByIndex.Count];
+        }
+
+        public bool TryGetIndex(string itemName, out int index) =>
+            _indexByName.TryGetValue(itemName, out index);
+
+        public Item GetItem(int index) => _itemsByIndex[index];
+
+        public int GetQuantity(int index) =>
+            (index >= 0 && index < _quantities.Length) ? _quantities[index] : 0;
+
+        public int GetQuantity(string itemName) =>
+            _indexByName.TryGetValue(itemName, out var idx) ? GetQuantity(idx) : 0;
+
+        public bool Add(string itemName, int quantity = 1)
+        {
             if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
-
-            if (_indexByName.TryGetValue(item.Name, out var idx))
-            {
-                _quantities[idx] = GetQuantity(idx) + quantity;
-                return true;
-            }
-
-            if (_items.Count >= MAX_UNIQUE_ITEMS)
-                return false; // refuse l'ajout : 9 types déjà présents
-
-            int newIndex = _nextIndex++;
-            _items[newIndex] = item;
-            _quantities[newIndex] = quantity;
-            _indexByName[item.Name] = newIndex;
+            if (!_indexByName.TryGetValue(itemName, out var idx)) return false;
+            _quantities[idx] = checked(_quantities[idx] + quantity);
             return true;
         }
 
-        // Utilise un item par INDEX (si quantité > 0). Consomme 1 unité
-        public bool UseItem(int index)
+        public bool Add(int index, int quantity = 1)
         {
-            if (!_items.TryGetValue(index, out var item)) return false;
-            if (!_quantities.TryGetValue(index, out var qty) || qty <= 0) return false;
-
-            item.Use();
-
-            qty -= 1;
-            if (qty <= 0)
-            {
-                _quantities.Remove(index);
-                var name = item.Name;
-                _items.Remove(index);
-                if (!string.IsNullOrEmpty(name))
-                    _indexByName.Remove(name);
-            }
-            else
-            {
-                _quantities[index] = qty;
-            }
-
+            if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+            if (index < 0 || index >= _quantities.Length) return false;
+            _quantities[index] = checked(_quantities[index] + quantity);
             return true;
         }
 
-        // Utilise un item par NOM
-        public bool UseItem(string name)
+        // Retire une quantité. Le minimum est 0.
+        public bool Remove(string itemName, int quantity = 1)
         {
-            var idx = GetIndexByName(name);
-            return idx > 0 && UseItem(idx);
+            if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+            if (!_indexByName.TryGetValue(itemName, out var idx)) return false;
+            _quantities[idx] = Math.Max(0, _quantities[idx] - quantity);
+            return true;
         }
 
-        public Dictionary<int, (Item item, int quantity)> GetInventory()
+        public bool Remove(int index, int quantity = 1)
         {
-            var result = new Dictionary<int, (Item, int)>();
-            foreach (var kv in _items)
-            {
-                int idx = kv.Key;
-                var it = kv.Value;
-                int q = GetQuantity(idx);
-                result[idx] = (it, q);
-            }
-            return result;
+            if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity));
+            if (index < 0 || index >= _quantities.Length) return false;
+            _quantities[index] = Math.Max(0, _quantities[index] - quantity);
+            return true;
         }
 
-        // Variante: renvoie les entrées triées par nom (Index, Item, Quantité).
+        // Toutes les entrées triées par nom
         public List<(int index, Item item, int quantity)> GetEntriesSortedByName()
         {
-            return _items
-                .OrderBy(p => p.Value.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(p => (p.Key, p.Value, GetQuantity(p.Key)))
+            return _itemsByIndex
+                .OrderBy(kv => kv.Value.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(kv => (kv.Key, kv.Value, GetQuantity(kv.Key)))
                 .ToList();
         }
 
-        //Nombre d'item
-        public int UniqueCount => _items.Count;
+        // Uniquement celles avec quantité > 0
+        public List<(int index, Item item, int quantity)> GetEntriesWithStockSortedByName()
+        {
+            return _itemsByIndex
+                .OrderBy(kv => kv.Value.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(kv => (kv.Key, kv.Value, GetQuantity(kv.Key)))
+                .Where(t => t.Item3 > 0)
+                .ToList();
+        }
 
-        //Capacité max
-        public int MaxUnique => MAX_UNIQUE_ITEMS;
+        // Accès lecture/écriture pour la sauvegarde/chargement.
+        public Dictionary<string, int> SnapshotQuantitiesByName()
+        {
+            var dict = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (idx, item) in _itemsByIndex)
+                dict[item.Name] = _quantities[idx];
+            return dict;
+        }
+
+        public void RestoreQuantitiesByName(Dictionary<string, int> snapshot)
+        {
+            if (snapshot == null) return;
+            foreach (var (name, qty) in snapshot)
+                if (_indexByName.TryGetValue(name, out var idx))
+                    _quantities[idx] = Math.Max(0, qty);
+        }
     }
 }

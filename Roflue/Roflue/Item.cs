@@ -13,7 +13,7 @@ namespace FF7_Temporary
     }
 
     // Un Item du jeu. Hérite de Entity
-    internal class Item : Entity
+    public class Item : Entity
     {
         public ItemUsageType TypeUtilisation { get; }
         public int Valeur { get; }

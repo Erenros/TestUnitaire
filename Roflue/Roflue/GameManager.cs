@@ -16,7 +16,7 @@ using GameConsole.MenusSystem;
 
 namespace FF7_Temporary
 {
-    internal sealed class GameManager
+    public sealed class GameManager
     {
         
         public GameManager()
@@ -117,63 +117,70 @@ namespace FF7_Temporary
         {
         }
 
+
+        //Ajout Julien: Initialisation de l'inventaire et des items
         private void InitInventoryAndItems()
         {
-            // --- INVENTAIRE & ITEMS (exemples) ---
             _inventory = new Inventory();
 
-            // Exemples d'items
-            var potionSoin = new Item(
-                id: 100,
-                name: "Potion de Soin",
-                pos: new Vector2(0, 0),
-                valeur: 20,
-                type: ItemUsageType.Bonus,
-                description: "Récupère 20 HP"
-            );
+            // Construction de la liste des items connus du jeu (BD des items)
+            var allItems = new List<Item>
+    {
+        new Item(
+            id: 100,
+            name: "Potion de Soin",
+            pos: new Vector2(0, 0),
+            valeur: 20,
+            type: ItemUsageType.Bonus,
+            description: "Récupère 20 HP"
+        ),
+        new Item(
+            id: 101,
+            name: "Potion de Force",
+            pos: new Vector2(0, 0),
+            valeur: 20,
+            type: ItemUsageType.Bonus,
+            description: "Gagne 20 de Force"
+        ),
+        new Item(
+            id: 102,
+            name: "Potion de Ralentissement",
+            pos: new Vector2(0, 0),
+            valeur: 20,
+            type: ItemUsageType.Malus,
+            description: "Perd 20 Vitesse (ennemis)"
+        ),
+        new Item(
+            id: 103,
+            name: "Artefact Maudit",
+            pos: new Vector2(0, 0),
+            valeur: 0,
+            type: ItemUsageType.Consommable,
+            description: "Met les HP de l’adversaire à 0"
+        ),
+        new Item(
+            id: 104,
+            name: "Clef en Fer",
+            pos: new Vector2(0, 0),
+            valeur: 0,
+            type: ItemUsageType.Ressource,
+            description: "Ouvre une porte"
+        ),
+    };
 
-            var potionForce = new Item(
-                id: 101,
-                name: "Potion de Force",
-                pos: new Vector2(0, 0),
-                valeur: 20,
-                type: ItemUsageType.Bonus,
-                description: "Gagne 20 de Force"
-            );
+            _inventory.RegisterAllItems(allItems);
 
-            var ralentissement = new Item(
-                id: 102,
-                name: "Potion de Ralentissement",
-                pos: new Vector2(0, 0),
-                valeur: 20,
-                type: ItemUsageType.Malus,
-                description: "Perd 20 Vitesse (ennemis)"
-            );
-
-            var artefact = new Item(
-                id: 103,
-                name: "Artefact Maudit",
-                pos: new Vector2(0, 0),
-                valeur: 0,
-                type: ItemUsageType.Consommable,
-                description: "Met les HP de l’adversaire à 0"
-            );
-
-            var clef = new Item(
-                id: 104,
-                name: "Clef en Fer",
-                pos: new Vector2(0, 0),
-                valeur: 0,
-                type: ItemUsageType.Ressource,
-                description: "Ouvre une porte"
-            );
-
-            _inventory.AddItem(potionSoin, 20);
-            _inventory.AddItem(potionForce, 5);
-            _inventory.AddItem(ralentissement, 5);
-            _inventory.AddItem(artefact, 1);
-            _inventory.AddItem(clef, 3);
+            // Définir l'état de départ de l'inventaire (quantités initiales)
+            _inventory.RestoreQuantitiesByName(new Dictionary<string, int>
+            {
+                ["Potion de Soin"] = 20,
+                ["Potion de Force"] = 5,
+                ["Potion de Ralentissement"] = 5,
+                ["Artefact Maudit"] = 1,
+                ["Clef en Fer"] = 3,
+            });
         }
+
         public Inventory GetInventoryRef() => _inventory;
 
     }

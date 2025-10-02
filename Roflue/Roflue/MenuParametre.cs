@@ -15,23 +15,50 @@ namespace GameConsole.MenusSystem
         public override void Draw()
         {
             Console.Clear();
-            Console.SetCursorPosition(2, 2);
-            Console.Write("Bienvenue dans le menu Parametre");
-            Console.SetCursorPosition(2, 4);
-            Console.Write("[Echap] Retour / [1] Test d'input");
+            WriteCentered("=== PARAMETRES ===", 1);
+
+            int y = 4;
+            WriteAt(2, y++, "[1] Sauvegarder");
+            WriteAt(2, y++, "[2] Charger une partie");
+            WriteAt(2, y++, "[3] Nouvelle partie");
+            WriteAt(2, y++, "[4] Quitter");
+            y++;
+            WriteAt(2, y, "Echap: Retour");
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
         {
-            if (key.Key == ConsoleKey.D1 || key.Key == ConsoleKey.NumPad1)
+            switch (key.Key)
             {
-                Console.SetCursorPosition(2, 6);
-                Console.Write("Oui oui je suis dans le MenuParametre     ");
-            }
-            else if (key.Key == ConsoleKey.Escape)
-            {
-                Console.Clear();
-                Manager.SwitchTo(MenuManager.IndexMenu.Principal);
+                case ConsoleKey.D1:
+                case ConsoleKey.NumPad1:
+                    Manager.SwitchTo(MenuManager.IndexMenu.Save);
+                    break;
+
+                case ConsoleKey.D2:
+                case ConsoleKey.NumPad2:
+                    Manager.SwitchTo(MenuManager.IndexMenu.Load);
+                    break;
+
+                case ConsoleKey.D3:
+                case ConsoleKey.NumPad3:
+
+                    // Réinitialise l’état du jeu
+                    // Actuellement reset l'inventaire
+                    var gm = FF7_Temporary.GameManager.GetInstance();
+                    gm.GetInventoryRef().RestoreQuantitiesByName(new System.Collections.Generic.Dictionary<string, int>());
+                    Draw();
+                    break;
+
+                case ConsoleKey.D4:
+                case ConsoleKey.NumPad4:
+                    Environment.Exit(0);
+                    break;
+
+                case ConsoleKey.Escape:
+                    Console.Clear();
+                    Manager.SwitchTo(MenuManager.IndexMenu.Principal);
+                    break;
             }
         }
     }

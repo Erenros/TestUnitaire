@@ -8,7 +8,7 @@ using static FF7_Temporary.EntityManager;
 
 namespace FF7_Temporary
 {
-    internal sealed class EntityManager
+    public sealed class EntityManager
     {
         public enum entityType
         {
@@ -18,7 +18,6 @@ namespace FF7_Temporary
             PNJ,
             ITEM,
             PROPS
-                //other object
         }
 
         private static EntityManager _instance;

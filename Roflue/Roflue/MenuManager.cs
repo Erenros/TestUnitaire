@@ -13,6 +13,8 @@ namespace GameConsole.MenusSystem
             Inventaire = 1,
             Equipe = 2,
             Parametre = 3,
+            Save = 4,
+            Load = 5,
         }
 
         private readonly Dictionary<IndexMenu, string> _names = new()
@@ -21,12 +23,13 @@ namespace GameConsole.MenusSystem
             { IndexMenu.Inventaire, "Inventaire"    },
             { IndexMenu.Equipe,     "Equipe"        },
             { IndexMenu.Parametre,  "Parametre"     },
+            { IndexMenu.Save,       "Save"          },
+            { IndexMenu.Load,       "Load"          },
         };
 
         private readonly Dictionary<IndexMenu, Menus> _menus = new();
         public int MenuHeight { get; }
 
-        //Menu courant.
         public IndexMenu CurrentIndex { get; private set; } = IndexMenu.Principal;
         public bool IsOpen { get; private set; }
 
@@ -39,6 +42,8 @@ namespace GameConsole.MenusSystem
             _menus[IndexMenu.Inventaire] = new MenuInventaire(this);
             _menus[IndexMenu.Equipe] = new MenuEquipe(this);
             _menus[IndexMenu.Parametre] = new MenuParametre(this);
+            _menus[IndexMenu.Save] = new MenuSave(this);
+            _menus[IndexMenu.Load] = new MenuLoad(this);
         }
 
         //Ouvre le système de menu (active le principal par défaut)
