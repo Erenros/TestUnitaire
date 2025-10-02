@@ -2,37 +2,33 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.EntityManager;
+using static Roflue.EntityManager;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     internal class Fighter : Entity
     {
+
+        public List<Skill> ListLearnedSkill { get; set; }
+
         public Fighter(int id, string name, Vector2 pos, Vector2 scale, entityType entityType, ElementType elementType) : base(id, name, pos, scale, entityType) 
         {
-            _skills = new List<Skill>();
-           
-            _skillManager = new SkillManager();
-            _skillManager.AddNewSkill(this, _skills[0], 0);
-            _type = elementType;
-            _isDead = false;
+            ListLearnedSkill = new List<Skill>();
+
+            SkillManager = new SkillManager();
+            StatsManager = new StatsManager(entityType);
+            ElemType = elementType;
+            IsDead = false;
         }
 
-        protected FighterState _state { get; set; }
-        protected StatsManager _statistiques { get; set; }
-        public StatsManager _statsManager { get; set; }
-        public SkillManager _skillManager { get; set; }
+        public StatsManager StatsManager { get; private set; }
+        public SkillManager SkillManager { get; private set; }
 
-        public List<Skill> _skills { get; set; }
-        protected bool _isDead;
-
-        public ElementType _type;
-
-        public void UseSkill(int id, Fighter target)
-        {
-            _skillManager.UseSkill(this, target, id);
-        }
+        public bool IsDead { get; set; }
+        
+        public ElementType ElemType { get; private set; }
     }
 }

@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.GameState;
+using System.Text.Json;
+using static Roflue.GameState;
 
-namespace FF7_Temporary
+namespace Roflue
 {
-    public enum DamageState
+    public enum EfficacityState
     {
         ULTRAEFFECTIVE,
         EFFECTIVE,
@@ -29,42 +30,42 @@ namespace FF7_Temporary
     {
         public TypeComparator() { }
 
-        private int noDamagedMultiplier = 0;
-        //private int resistMultiplier = 0.5f;
-        private int _neutralMultiplier = 1;
-        private int _effectiveMultiplier = 2;
-        private int _ultraEffectiveMultiplier = 3;
+        private float _noDamagedMultiplier = 0f;
+        private float _resistMultiplier = 0.5f;
+        private float _neutralMultiplier = 1f;
+        private float _effectiveMultiplier = 2f;
+        private float _ultraEffectiveMultiplier = 3f;
 
         // for resistMultiplier, need float so damage is float and HP too...
 
-        private readonly DamageState[,] _typeComparator =
+        private readonly EfficacityState[,] _typeComparator =
         {
                    // To: FIRE,                   GRASS,                     GROUND,                   ELECTRIC,                WATER
-    /* From FIRE */     { DamageState.NEUTRAL,    DamageState.EFFECTIVE,     DamageState.NEUTRAL,      DamageState.NEUTRAL,     DamageState.RESISTED  },
-    /* From GRASS */    { DamageState.RESISTED,   DamageState.NEUTRAL,       DamageState.EFFECTIVE,    DamageState.NEUTRAL,     DamageState.NEUTRAL  },
-    /* From GROUND */   { DamageState.NEUTRAL,    DamageState.RESISTED,      DamageState.NEUTRAL,      DamageState.EFFECTIVE,   DamageState.NEUTRAL  },
-    /* From ELECTRIC */ { DamageState.NEUTRAL,    DamageState.NEUTRAL,       DamageState.RESISTED,     DamageState.NEUTRAL,     DamageState.EFFECTIVE  },
-    /* From WATER */    { DamageState.EFFECTIVE,  DamageState.NEUTRAL,       DamageState.NEUTRAL,      DamageState.RESISTED,    DamageState.NEUTRAL  }
+    /* From FIRE */     { EfficacityState.NEUTRAL,    EfficacityState.EFFECTIVE,     EfficacityState.NEUTRAL,      EfficacityState.NEUTRAL,     EfficacityState.RESISTED,  },
+    /* From GRASS */    { EfficacityState.RESISTED,   EfficacityState.NEUTRAL,       EfficacityState.EFFECTIVE,    EfficacityState.NEUTRAL,     EfficacityState.NEUTRAL  },
+    /* From GROUND */   { EfficacityState.NEUTRAL,    EfficacityState.RESISTED,      EfficacityState.NEUTRAL,      EfficacityState.EFFECTIVE,   EfficacityState.NEUTRAL  },
+    /* From ELECTRIC */ { EfficacityState.NEUTRAL,    EfficacityState.NEUTRAL,       EfficacityState.RESISTED,     EfficacityState.NEUTRAL,     EfficacityState.EFFECTIVE  },
+    /* From WATER */    { EfficacityState.EFFECTIVE,  EfficacityState.NEUTRAL,       EfficacityState.NEUTRAL,      EfficacityState.RESISTED,    EfficacityState.NEUTRAL  }
 
         };
 
-        public int GetMultiplierByCompareType(ElementType skillType, ElementType targetType)
+        public float GetMultiplierByCompareType(ElementType skillType, ElementType targetType)
         {
             switch (_typeComparator[(int)skillType, (int)targetType])
             {
-                case DamageState.NODAMAGED:
-                    return noDamagedMultiplier;
+                case EfficacityState.NODAMAGED:
+                    return _noDamagedMultiplier;
 
-                case DamageState.RESISTED:
+                case EfficacityState.RESISTED:
+                    return _resistMultiplier;
+
+                case EfficacityState.NEUTRAL:
+                    return _neutralMultiplier;
+
+                case EfficacityState.EFFECTIVE:
                     return _effectiveMultiplier;
 
-                //case DamageState.resistMultiplier:
-                //    return _neutralMultiplier;
-
-                case DamageState.EFFECTIVE:
-                    return _effectiveMultiplier;
-
-                case DamageState.ULTRAEFFECTIVE:
+                case EfficacityState.ULTRAEFFECTIVE:
                     return _ultraEffectiveMultiplier;
 
                 default:

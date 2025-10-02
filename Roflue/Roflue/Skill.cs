@@ -4,29 +4,37 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace FF7_Temporary
+namespace Roflue
 {
-    internal abstract class Skill
+    internal  class Skill
     {
         public enum AuthorizedFighter
         {
             PLAYER,
-            ENNEMI
+            ENNEMY
         }
                 
-        public Skill(AuthorizedFighter authorizedFighter) 
+        public Skill(SkillManager.SkillName name, string description, int power, int accuracy, int manaCost, AuthorizedFighter authorizedFighter, ElementType elemType) 
         {
             ActualAuthorizedFighter = authorizedFighter;
+            Name = name;
+            Description = description;
+            Power = power;
+            Accuracy = accuracy;
+            ManaCost = manaCost;
+            ElemType = elemType;
         }
 
-        required public AuthorizedFighter ActualAuthorizedFighter { get; set; }
+        public AuthorizedFighter ActualAuthorizedFighter { get; set; }
 
-        public string Name { get; set; }
-        public string Description { get; set; }
+        public SkillManager.SkillName Name { get; private set; }
+        public string Description { get; private set; }
         //public int Level { get; set; }
-        public int Power { get; set; }
-        public int Accuracy { get; set; }
-        public int Crit { get; set; }
-        public int ManaCost { get; set; }
+        public int Power { get; private set; }
+        public int Accuracy { get; private set; }
+        public int ManaCost { get; private set; }
+        public ElementType ElemType { get; private set; }
+
+        //Can add here a generic function to improve any skill by Level (because private set)
     }
 }

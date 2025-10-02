@@ -11,17 +11,17 @@ namespace ConsoleApp2
     {
         public Map()
         {
-            pixels = new List<Color> { };
+            Pixels = new List<Color> { };
         }
 
-        public int Height;
-        public int Width;
+        public int Height {get; set;}
+        public int Width { get; set; }
 
-        public List<Color> pixels;
+        public List<Color> Pixels { get; private set; }
 
         public void AddPixel(Color pixel)
         {
-            pixels.Add(pixel);
+            Pixels.Add(pixel);
         }
     }
 }

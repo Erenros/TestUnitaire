@@ -8,21 +8,35 @@ using System.Numerics;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.EntityManager;
+using static Roflue.EntityManager;
 using static System.Net.Mime.MediaTypeNames;
 
-namespace FF7_Temporary
+using GameConsole.MenusSystem;
+
+namespace Roflue
 {
     internal sealed class GameManager
     {
-        
-        public GameManager()
-        {
-            if (_instance != null)
-            {
-                //destroy this
-            }
-        }
+        public GameManager() { }
+
+        private EntityManager _entityManager;
+        private GameState _gameState;
+        public int NumberOfDeath { get; private set; }
+
+        public bool IsPlayerTurn { get; private set; }
+
+        private Fighter _sorcerer;
+        private Fighter _knight;
+        private Fighter _ennemy;
+
+        private Map _gamemap;
+        private ImageParser _imageParser;
+        private MapRenderer _maprenderer;
+        private InputManager _inputManager;
+        private MenuManager _menu;
+        private Inventory _inventory;
+
+        public Inventory GetInventoryRef() => _inventory;
 
         EntityManager _entityManager;
         Grid _grid;
@@ -33,19 +47,28 @@ namespace FF7_Temporary
         InputManager _inputManager;
 
         private static GameManager _instance;
-        public static GameManager GetInstance()
+        public static GameManager Instance
         {
-            if (_instance == null)
+            get
             {
-                _instance = new GameManager();
+                if (_instance == null)
+                {
+                    _instance = new GameManager();
+                }
+                return _instance;
             }
-            return _instance;
         }
-        
+
         public void InitGame()
         {
             _entityManager = new EntityManager();
             _gameState = new GameState();
+            IsPlayerTurn = true;
+
+            _sorcerer = _entityManager.GetSorcerer();
+            _knight = _entityManager.GetKnight();
+            _ennemy = _entityManager.GetEnnemy();
+
             _imageParser = new ImageParser();
             _inputManager = new InputManager();
 
@@ -63,41 +86,50 @@ namespace FF7_Temporary
 
             Console.CursorVisible = false;
 
+            
+            _menu = new MenuManager(menuHeight: 8);
+            _menu.Open();
+            InitInventoryAndItems();
         }
 
         public void GameLoop()
         {
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _mapmanager.GetPlayerSpawnPoint(), new Vector2(1, 1));
-
             List<Vector2> ennemyspawnpoints = _mapmanager.GetEnnemySpawnPoints();
 
             _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", ennemyspawnpoints[0], new Vector2(1, 1));
             //_grid = new Grid(7, 3);
+            Fighter sorcerer = _entityManager.GetSorcerer();
 
-            //foreach (var entity in _entityManager.GetEntityList().Values)
-            //{
-            //    int gx = (int)entity.Pos.X;
-            //    int gy = (int)entity.Pos.Y;
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
 
-            //    _grid.PlaceEntity(gx, gy, entity.Symbol);
-            //}
             string inputPlayer;
             Entity Player = _entityManager.GetPlayer();
 
-            while (_gameState._actualGameState != GameState.GState.EXIT)
+            _entityManager.GetKnight().StatsManager.Heal(10f);
+
+            while (_gameState.ActualGameState != GameState.GState.EXIT)
             {
                 _gameState.ChangeState(GameState.GState.DUNGEON);
                 //_gameState.ChangeState(GameState.GState.FIGHT);
 
-                _inputManager.HandleInput(_gameState._actualGameState);
+                _inputManager.HandleInput(_gameState.ActualGameState);
 
-                switch (_gameState._actualGameState)
+                switch (_gameState.ActualGameState)
                 {
                     case GameState.GState.MAINMENU:
+                        PlayerWin();
+                        Console.WriteLine(_sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+                        FinishTurn();
                         break;
                     case GameState.GState.TEAMMENU:
                         break;
                     case GameState.GState.DUNGEON:
+                        // Map visible uniquement si le Menu PRINCIPAL est actif.
+                        if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.MAIN)
+                        {
+                            Vector2 playerPos = _entityManager.GetPlayer().Pos;
+                            _maprenderer.printgame(playerPos.X, playerPos.Y);
+                        }
 
                         Player.Pos += _inputManager.moveInputs;
                         if (_mapmanager.HitWall(Player.Pos))
@@ -106,6 +138,17 @@ namespace FF7_Temporary
                         }
                         _mapmanager.printmap(Player.Pos.X, Player.Pos.Y);
 
+                        // --- INPUT MENU (non bloquant) ---
+                        _menu?.PumpOnce();
+
+                        if (_menu == null || !_menu.IsOpen)
+                        {
+                            inputPlayer = Console.ReadLine();
+                        }
+                        else
+                        {
+                            System.Threading.Thread.Sleep(10);
+                        }
                         break;
                     case GameState.GState.FIGHT:
 
@@ -116,32 +159,108 @@ namespace FF7_Temporary
                     case GameState.GState.EXIT:
                         break;
                 }
-                //_grid.UpdateGrid(_entityManager.GetEntityDictionary());
-
-
-                //Console.WriteLine("a to quit game");
-                //Console.WriteLine("zqsd to move");
-                //inputPlayer = Console.ReadLine();
-                //if (inputPlayer == "a") break;
-                //if (inputPlayer == "d")
-                //    _entityManager.GetPlayer().Pos = new Vector2(2,2);
-
-                //UPDATE MAP
-
-
-                //_maprenderer.printgame(15, 7, 10, 10);
-
             }
+        }
+
+        public void FinishTurn()
+        {
+            IsPlayerTurn = !IsPlayerTurn;
+        }
+
+        public void AddDeath()
+        {
+            NumberOfDeath++;
+
+            if (NumberOfDeath >= EntityManager.GetInstance().FighterOnEntityDictionary)
+                GameOver();
         }
 
         public void QuitGame()
         {
+            _gameState.ChangeState(GameState.GState.EXIT);
         }
 
         public void GameOver()
         {
+            _gameState.ChangeState(GameState.GState.MAINMENU);
         }
 
-        
+        public void PlayerWin()
+        {
+            //_entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
+            //_entityManager.GetSorcerer().StatsManager.LevelUp();
+
+            //sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 2);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 3);
+            //Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+            //_sorcerer.SkillManager.UseSkill(_sorcerer, _entityManager.GetEnnemy(), 3);
+            //Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+
+            //_entityManager.GetSorcerer().StatsManager.Heal(10);
+            //_gameState.ChangeState(GameState.GState.DUNGEON);
+        }
+
+        private void InitInventoryAndItems()
+        {
+            _inventory = new Inventory();
+
+            var allItems = new List<Item>
+            {
+                new Item(
+                    id: 100,
+                    name: "Potion de Soin",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.BONUS,
+                    description: "Récupère 20 HP"
+                ),
+                new Item(
+                    id: 101,
+                    name: "Potion de Force",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.BONUS,
+                    description: "Gagne 20 de Force"
+                ),
+                new Item(
+                    id: 102,
+                    name: "Potion de Ralentissement",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.MALUS,
+                    description: "Perd 20 Vitesse (ennemis)"
+                ),
+                new Item(
+                    id: 103,
+                    name: "Artefact Maudit",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.CONSOMMABLE,
+                    description: "Met les HP de l’adversaire à 0"
+                ),
+                new Item(
+                    id: 104,
+                    name: "Clef en Fer",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.RESSOURCE,
+                    description: "Ouvre une porte"
+                ),
+            };
+
+            _inventory.RegisterAllItems(allItems);
+
+            _inventory.RestoreQuantitiesByName(new Dictionary<string, int>
+            {
+                ["Potion de Soin"] = 20,
+                ["Potion de Force"] = 5,
+                ["Potion de Ralentissement"] = 5,
+                ["Artefact Maudit"] = 1,
+                ["Clef en Fer"] = 3,
+            });
+        }
     }
 }

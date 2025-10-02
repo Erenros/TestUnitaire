@@ -4,9 +4,9 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.EntityManager;
+using static Roflue.EntityManager;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     internal class Entity
     {
@@ -17,8 +17,6 @@ namespace FF7_Temporary
             Pos = pos;
             Scale = scale;
             EntityType = entityType;
-
-            DefineSymbol(entityType);
         }
 
         
@@ -27,33 +25,5 @@ namespace FF7_Temporary
         public Vector2 Pos { get; set; } 
         public Vector2 Scale { get; set; } 
         public entityType EntityType { get; }
-        private char _symbol;
-
-        public char Symbol => _symbol;
-
-        private void DefineSymbol(entityType entityType)
-        {
-            switch (entityType)
-            {
-                case (EntityManager.entityType.PLAYER):
-                    _symbol = 'P';
-                    break;
-                case (EntityManager.entityType.ENNEMI):
-                    _symbol = 'E';
-                    break;
-                case (EntityManager.entityType.ITEM):
-                    _symbol = 'I';
-                    break;
-                case (EntityManager.entityType.PROPS):
-                    _symbol = 'O';
-                    break;
-                case (EntityManager.entityType.PNJ):
-                    _symbol = 'P';
-                    break;
-                default:
-                    _symbol = ' ';
-                    break;
-            }
-        }
     }
 }

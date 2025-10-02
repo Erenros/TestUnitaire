@@ -4,21 +4,21 @@ using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
-using static FF7_Temporary.EntityManager;
+using static Roflue.EntityManager;
 
-namespace FF7_Temporary
+namespace Roflue
 {
     internal sealed class EntityManager
     {
         public enum entityType
         {
             PLAYER,
-            FIGHTER,
-            ENNEMI,
+            SORCERER,
+            KNIGHT,
+            ENNEMY,
             PNJ,
             ITEM,
             PROPS
-                //other object
         }
 
         private static EntityManager _instance;
@@ -33,27 +33,47 @@ namespace FF7_Temporary
 
         private entityType _entityType;
         public entityType GetEntityType() => _entityType;
+        public int FighterOnEntityDictionary { get; set; }
 
         public EntityManager() 
         {
-            _entityList = new Dictionary<entityType, Entity> ();
+            _entityList = new Dictionary<entityType, Entity>();
+
+            CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
+            CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
+            CreateEnnemy("MeGaMiNd", new Vector2(10, 5), new Vector2(2, 2), ElementType.ELECTRIC);
         }
 
         private Dictionary<entityType, Entity> _entityList;
 
         public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
         {
-            //if (entityTypeEnum == entityType.PLAYER && _entityList.Values.Any(e => e.EntityType == entityType.PLAYER))
-            //    throw new ArgumentException("Player already exist !!");
-
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
+
             _entityList.Add(entityTypeEnum, newEntity);
             //Console.WriteLine(newEntity.EntityType);
         }
-
-        public void CreateFighter(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        
+        //Duplication of code.. but easier to use no ?
+        public void CreateKnight(string name, Vector2 pos, Vector2 scale, ElementType elementType)
         {
-            entityType entityTypeEnum = entityType.FIGHTER;
+            entityType entityTypeEnum = entityType.KNIGHT;
+            Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
+
+            _entityList.Add(entityTypeEnum, newEntity);
+        }
+
+        public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        {
+            entityType entityTypeEnum = entityType.SORCERER;
+            Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
+
+            _entityList.Add(entityTypeEnum, newEntity);
+        }
+
+        public void CreateEnnemy(string name, Vector2 pos, Vector2 scale, ElementType elementType)
+        {
+            entityType entityTypeEnum = entityType.ENNEMY;
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
@@ -66,6 +86,34 @@ namespace FF7_Temporary
             if (_entityList.TryGetValue(entityType.PLAYER, out var player))
             {
                 return player;
+            }
+            return null;
+        }
+
+        //Duplication of code.. but easier to use no ?
+        public Fighter GetKnight()
+        {
+            if (_entityList.TryGetValue(entityType.KNIGHT, out var knight))
+            {
+                return knight as Fighter;
+            }
+            return null;
+        }
+
+        public Fighter GetSorcerer()
+        {
+            if (_entityList.TryGetValue(entityType.SORCERER, out var sorcerer))
+            {
+                return sorcerer as Fighter;
+            }
+            return null;
+        }
+
+        public Fighter GetEnnemy()
+        {
+            if (_entityList.TryGetValue(entityType.ENNEMY, out var ennemy))
+            {
+                return ennemy as Fighter;
             }
             return null;
         }

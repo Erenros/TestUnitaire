@@ -13,33 +13,35 @@ namespace ConsoleApp2
 {
     internal class ImageParser
     {
+        private Map _result;
+        private Bitmap _img;
+        
         public Map Parse(string imagepath) 
         {
             string DirectoryPath = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
 
-            Map result = new Map();
-            Bitmap img = new(DirectoryPath + imagepath);
+            _result = new Map();
+            _img = new(DirectoryPath + imagepath);
 
-            if (img == null)
+            if (_img == null)
             { 
                 //null except couldnt find imagepath
             }
 
-            for (int i = 0; i < img.Width; i++)
+            for (int i = 0; i < _img.Width; i++)
             {
-                for (int j = 0; j < img.Height; j++)
+                for (int j = 0; j < _img.Height; j++)
                 {
-                    Color pixel = img.GetPixel(j, i);
+                    Color pixel = _img.GetPixel(j, i);
 
-                    result.AddPixel(pixel);
+                    _result.AddPixel(pixel);
                 }
             }
 
+            _result.Height = _img.Height;
+            _result.Width = _img.Width;
 
-            result.Height = img.Height;
-            result.Width = img.Width;
-
-            return result;
+            return _result;
         }
     }
 }
