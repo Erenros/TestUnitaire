@@ -35,6 +35,7 @@ namespace Roflue
         private InputManager _inputManager;
         private MenuManager _menuManager;
         private Inventory _inventory;
+        private MusicManager _musicManager;
 
         public Inventory GetInventoryRef() => _inventory;
 
@@ -63,6 +64,8 @@ namespace Roflue
 
             _imageParser = new ImageParser();
             _inputManager = new InputManager();
+
+            _musicManager = new MusicManager();
 
             NumberOfDeath = 0;
 
@@ -111,7 +114,7 @@ namespace Roflue
 
             while (_gameState.ActualGameState != GameState.GState.EXIT)
             {
-
+                _musicManager.LoopMusic();
                 if (_menuManager != null && _menuManager.IsOpen)
                 {
                     if (_menuManager.CurrentIndex == MenuManager.IndexMenu.MAIN && _gameState.ActualGameState != GameState.GState.EXPLORATION && _gameState.ActualGameState != GameState.GState.FIGHT)
