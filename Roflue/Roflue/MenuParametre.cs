@@ -43,12 +43,10 @@ namespace GameConsole.MenusSystem
 
                 case ConsoleKey.D3:
                 case ConsoleKey.NumPad3:
-
-                    //Resets the game state
-                    //Currently resets the inventory
-                    GameManager.Instance.GetInventoryRef().RestoreQuantitiesByName(new System.Collections.Generic.Dictionary<string, int>());
-                    Draw();
+                    GameManager.Instance.ResetGame();
+                    Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
                     break;
+
 
                 case ConsoleKey.D4:
                 case ConsoleKey.NumPad4:

@@ -80,54 +80,71 @@ namespace Roflue
 
         public void GameLoop()
         {
-            Fighter sorcerer = _entityManager.GetSorcerer();
-
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
-
-            string inputPlayer;
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a",
+                _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
 
             _entityManager.GetKnight().StatsManager.Heal(10f);
+
+            _menu?.Open();
 
             while (_gameState.ActualGameState != GameState.GState.EXIT)
             {
                 switch (_gameState.ActualGameState)
                 {
-                    case GameState.GState.MAINMENU:
-                        PlayerWin();
-                        Console.WriteLine(_sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
-                        FinishTurn();
-                        break;
-                    case GameState.GState.TEAMMENU:
-                        break;
-                    case GameState.GState.DUNGEON:
-                        // Map visible uniquement si le Menu PRINCIPAL est actif.
+                    case GameState.GState.EXPLORATION:
                         if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.MAIN)
                         {
                             Vector2 playerPos = _entityManager.GetPlayer().Pos;
                             _maprenderer.printgame(playerPos.X, playerPos.Y);
                         }
-
-                        // --- INPUT MENU (non bloquant) ---
-                        _menu?.PumpOnce();
-
-                        if (_menu == null || !_menu.IsOpen)
-                        {
-                            inputPlayer = Console.ReadLine();
-                        }
-                        else
-                        {
-                            System.Threading.Thread.Sleep(10);
-                        }
                         break;
+
+                    case GameState.GState.MENU:
+                        break;
+
                     case GameState.GState.FIGHT:
                         break;
-                    case GameState.GState.EXIT:
-                        break;
+                }
+                _menu?.PumpOnce();
+
+                if (_menu != null && _menu.IsOpen)
+                {
+                    if (_menu.CurrentIndex == MenuManager.IndexMenu.MAIN &&
+                        _gameState.ActualGameState != GameState.GState.EXPLORATION)
+                    {
+                        _gameState.ChangeState(GameState.GState.EXPLORATION);
+                    }
+                    else if (_menu.CurrentIndex != MenuManager.IndexMenu.MAIN &&
+                             _gameState.ActualGameState != GameState.GState.MENU)
+                    {
+                        _gameState.ChangeState(GameState.GState.MENU);
+                    }
+                }
+                else
+                {
+                    if (_gameState.ActualGameState == GameState.GState.MENU)
+                        _gameState.ChangeState(GameState.GState.EXPLORATION);
                 }
 
-                Console.ReadLine();
+                if (_menu == null || !_menu.IsOpen)
+                {
+                    string inputPlayer = Console.ReadLine();
+                    if (_gameState.ActualGameState == GameState.GState.EXPLORATION)
+                    {
+                        //input exploration
+                    }
+                    else if (_gameState.ActualGameState == GameState.GState.FIGHT)
+                    {
+                        //input fight
+                    }
+                }
+                else
+                {
+                    System.Threading.Thread.Sleep(10);
+                }
             }
         }
+
 
         public void FinishTurn()
         {
@@ -149,8 +166,10 @@ namespace Roflue
 
         public void GameOver()
         {
-            _gameState.ChangeState(GameState.GState.MAINMENU);
+            _gameState.ChangeState(GameState.GState.EXPLORATION);
+            _menu?.Open();
         }
+
 
         public void PlayerWin()
         {
@@ -229,5 +248,28 @@ namespace Roflue
                 ["Clef en Fer"] = 3,
             });
         }
+
+        public void ResetGame()
+        {
+            IsPlayerTurn = true;
+
+            _entityManager = new EntityManager();
+            _sorcerer = _entityManager.GetSorcerer();
+            _knight = _entityManager.GetKnight();
+            _ennemy = _entityManager.GetEnnemy();
+
+            var spawn = _maprenderer.GetPlayerSpawnPoint();
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", spawn, new Vector2(1, 1));
+
+
+            InitInventoryAndItems();
+
+            _gameState = new GameState();
+            _menu?.SwitchMenu(MenuManager.IndexMenu.MAIN);
+            _menu?.Open();
+
+            Console.Clear();
+        }
+
     }
 }
