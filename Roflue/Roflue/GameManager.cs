@@ -200,26 +200,52 @@ namespace Roflue
             //_gameState.ChangeState(GameState.GState.DUNGEON);
         }
 
-        
+
 
         public void ResetGame()
         {
-            IsPlayerTurn = true;
-
             _entityManager = EntityManager.GetInstance();
-            _sorcerer = _entityManager.GetSorcerer();
-            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
 
+            var spawn = _mapmanager.GetPlayerSpawnPoint();
+            var player = _entityManager.GetPlayer();
+            if (player == null)
+            {
+                _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "Player", spawn, new Vector2(1, 1));
+            }
+            else
+            {
+                player.Pos = spawn;
+                player.Scale = new Vector2(1, 1);
+            }
+
+            _sorcerer = _entityManager.GetSorcerer();
             _knight = _entityManager.GetKnight();
             _ennemy = _entityManager.GetEnnemy();
 
-            var spawn = _mapmanager.GetPlayerSpawnPoint();
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", spawn, new Vector2(1, 1));
+            if (_sorcerer != null)
+            {
+                _sorcerer.StatsManager.InitStatByEntityType(EntityManager.entityType.SORCERER);
+                _sorcerer.ListLearnedSkill.Clear();
+                _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+            }
+            if (_knight != null)
+            {
+                _knight.StatsManager.InitStatByEntityType(EntityManager.entityType.KNIGHT);
+                _knight.ListLearnedSkill.Clear();
 
+            }
+            if (_ennemy != null)
+            {
+                _ennemy.StatsManager.InitStatByEntityType(EntityManager.entityType.ENNEMY);
+                _ennemy.ListLearnedSkill.Clear();
+
+            }
 
             _inventory.InitInventoryAndItems();
 
             _gameState = new GameState();
+            IsPlayerTurn = true;
+
             _menuManager?.SwitchMenu(MenuManager.IndexMenu.MAIN);
             _menuManager?.Open();
 

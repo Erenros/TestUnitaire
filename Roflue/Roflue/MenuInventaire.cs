@@ -84,18 +84,8 @@ namespace GameConsole.MenusSystem
                 var inv = GameManager.Instance.GetInventoryRef();
                 var item = inv.GetItem(invIndex);
 
-                //Simulate use
-                //------------------------------------------
-                // --> No effect for now
-                //------------------------------------------
-
-                item.Use();
-                inv.Remove(invIndex, 1);
-
-                int qtyAfter = inv.GetQuantity(invIndex);
-                _info = $"Use: {item.Name}. Remaining quantity: {qtyAfter}";
-
-                Draw();
+                MenuUseItem.SetPending(item, invIndex);
+                Manager.SwitchMenu(MenuManager.IndexMenu.USEITEM);
             }
         }
     }
