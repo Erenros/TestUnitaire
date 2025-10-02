@@ -16,11 +16,6 @@ namespace GameConsole.MenusSystem
         public abstract void Draw();
         public abstract void HandleInput(ConsoleKeyInfo key);
 
-
-
-        // ===== Fonction d'affichage réutilisables par tous les menus =====
-
-        // Écrit du texte aux coordonnées (x,y)
         protected void WriteAt(int x, int y, string text,
             ConsoleColor? fg = null, ConsoleColor? bg = null)
         {
@@ -46,7 +41,6 @@ namespace GameConsole.MenusSystem
             Console.BackgroundColor = oldBg;
         }
 
-        // Centre une ligne dans la zone du menu
         protected void WriteCentered(string text, int lineFromTopInMenu,
             ConsoleColor? fg = null, ConsoleColor? bg = null)
         {
@@ -59,27 +53,23 @@ namespace GameConsole.MenusSystem
             WriteAt(x, y, text ?? string.Empty, fg, bg);
         }
 
-        // Affiche leftText à gauche et rightText aligné à droite sur la même ligne
         protected void WriteLineWithRightJustify(int leftX, int y, string leftText, string rightText,
             ConsoleColor? fg = null, ConsoleColor? bg = null)
         {
             leftText ??= string.Empty;
             rightText ??= string.Empty;
 
-            // Écrit la partie gauche
             WriteAt(leftX, y, leftText, fg, bg);
 
-            // Calcule le début de la partie droite (fenêtre - 2 pour laisser un petit bord)
             int rightStart = Math.Max(0, Console.WindowWidth - 2 - rightText.Length);
 
-            // Empêche le chevauchement visible
+            //Prevents visible overlap
             rightStart = Math.Max(rightStart, leftX + leftText.Length + 1);
 
             if (rightText.Length > 0 && rightStart < Console.WindowWidth)
                 WriteAt(rightStart, y, rightText, fg, bg);
         }
 
-        // Remplit toute la zone du menu avec les couleurs données
         protected void FillMenuArea(ConsoleColor border, ConsoleColor fill)
         {
             var oldFg = Console.ForegroundColor;

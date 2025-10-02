@@ -16,19 +16,18 @@ namespace GameConsole.MenusSystem
         {
             FillMenuArea(ConsoleColor.Black, ConsoleColor.Gray);
 
-            string line1 = "1 :  INVENTAIRE    2 :   EQUIPE    3 :   PARAMETRE";
-            string line2 = "DEPLACEMENT:    Z    Q    S    D";
+            string line1 = "1 :  INVENTORY    2 :   TEAM    3 :   PARAMETER";
+            string line2 = "MOVEMENT:    Z    Q    S    D";
 
-            // Zone utile
             int areaLeft = 1;
             int areaRight = Console.WindowWidth - 2;
             int areaWidth = Math.Max(0, areaRight - areaLeft + 1);
 
-            // Position verticale
+            //Vertical centering
             int y1 = Top + 2;
             int y2 = Top + 5;
 
-            // Centrage horizontal
+            //Horizontal centering
             int x1 = areaLeft + Math.Max(0, (areaWidth - line1.Length) / 2);
             int x2 = areaLeft + Math.Max(0, (areaWidth - line2.Length) / 2);
 
@@ -42,17 +41,17 @@ namespace GameConsole.MenusSystem
             {
                 case ConsoleKey.D1:
                 case ConsoleKey.NumPad1:
-                    Manager.SwitchTo(MenuManager.IndexMenu.Inventaire);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.INVENTORY);
                     return;
 
                 case ConsoleKey.D2:
                 case ConsoleKey.NumPad2:
-                    Manager.SwitchTo(MenuManager.IndexMenu.Equipe);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.TEAM);
                     return;
 
                 case ConsoleKey.D3:
                 case ConsoleKey.NumPad3:
-                    Manager.SwitchTo(MenuManager.IndexMenu.Parametre);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.PARAMETER);
                     return;
             }
         }

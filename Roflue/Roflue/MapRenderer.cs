@@ -12,27 +12,26 @@ namespace Roflue
 {
     internal class MapRenderer
     {
-        int _width;
-        int _height;
-        Map _map;
+        private int _width;
+        private int _height;
+        private Map _map;
 
+        private int _iposx;
+        private int _iposy;
+        private int _offsetx;
+        private int _offsety;
+        private int _stuckcamx;
+        private int _stuckcamy;
 
-        int _iposx;
-        int _iposy;
-        int _offsetx;
-        int _offsety;
-        int _stuckcamx;
-        int _stuckcamy;
+        private byte _r;
+        private byte _g;
+        private byte _b;
 
-        byte _r;
-        byte _g;
-        byte _b;
+        private string text;
+        private string basebackgroundColor;
 
-        string text;
-        string basebackgroundColor;
-
-        float _displaysizex;
-        float _displaysizey;
+        private float _displaysizex;
+        private float _displaysizey;
 
         public MapRenderer(int wwidth,int wheight, Map Map,float displayx,float displayy)
         {
@@ -50,12 +49,11 @@ namespace Roflue
         {
             Vector2 spawnPoint = new Vector2();
 
-
             for (int i = 0; i < _map.Height; i++)
             {
                 for (int j = 0; j < _map.Width; j++)
                 {
-                    Color pixel = _map.pixels[i * _map.Width + j];
+                    Color pixel = _map.Pixels[i * _map.Width + j];
                     _r = pixel.R;
                     _g = pixel.G;
                     _b = pixel.B;
@@ -74,7 +72,6 @@ namespace Roflue
 
         public void printgame(float posx, float posy)
         {
-
             _iposx = (int)posx;
             _iposy = (int)posy;
             _offsetx = (int)(_displaysizex / 2);
@@ -102,7 +99,7 @@ namespace Roflue
                         _stuckcamx = Math.Abs(j);
                     }
 
-                    Color pixel = _map.pixels[(i + _stuckcamy) * _map.Width + (j + _stuckcamx)];
+                    Color pixel = _map.Pixels[(i + _stuckcamy) * _map.Width + (j + _stuckcamx)];
                     _r = pixel.R;
                     _g = pixel.G;
                     _b = pixel.B;
@@ -117,8 +114,10 @@ namespace Roflue
                     text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
                     Console.Write(text);
                 }
+
                 Console.Write(basebackgroundColor);
             }
+
             Console.Write("");
             Console.SetCursorPosition(_width - 1, _height - 1);
         }

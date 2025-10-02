@@ -16,9 +16,9 @@ namespace GameConsole.MenusSystem
         {
             Console.Clear();
             Console.SetCursorPosition(2, 2);
-            Console.Write("Bienvenue dans le menu Equipe");
+            Console.Write("Welcome to the Team menu");
             Console.SetCursorPosition(2, 4);
-            Console.Write("[Echap] Retour / [1] Test d'input");
+            Console.Write("[Escape] Back / [1] Input test");
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -26,12 +26,12 @@ namespace GameConsole.MenusSystem
             if (key.Key == ConsoleKey.D1 || key.Key == ConsoleKey.NumPad1)
             {
                 Console.SetCursorPosition(2, 6);
-                Console.Write("Oui oui je suis dans le MenuEquipe       ");
+                Console.Write("Yes, yes, I'm in the Team Menu.       ");
             }
             else if (key.Key == ConsoleKey.Escape)
             {
                 Console.Clear();
-                Manager.SwitchTo(MenuManager.IndexMenu.Principal);
+                Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
             }
         }
     }

@@ -1,43 +1,47 @@
 ﻿using System;
-using FF7_Temporary.Persistence;
+using Roflue;
+using Roflue.Persistence;
 
 namespace GameConsole.MenusSystem
 {
     public sealed class MenuLoad : Menus
     {
-        private int _selectedSlot = 1;
-        private string _info = "";
+        private int _selectedSlot;
+        private string _info;
 
-        public MenuLoad(MenuManager manager) : base(manager) { }
+        public MenuLoad(MenuManager manager) : base(manager) {}
 
         public override void Activate()
         {
-            base.Activate();
             _selectedSlot = 1;
             _info = "";
+
+            base.Activate();
             Draw();
         }
 
         public override void Draw()
         {
             Console.Clear();
-            WriteCentered("=== CHARGER ===", 1);
+            WriteCentered("=== Load ===", 1);
 
             int y = 3;
             foreach (var slot in SaveSystem.EnumerateSlots())
             {
-                var marker = (slot.Index == _selectedSlot) ? ">" : " ";
-                var right = slot.Exists && slot.SavedAt.HasValue
+                string marker = (slot.Index == _selectedSlot) ? ">" : " ";
+                string right = slot.Exists && slot.SavedAt.HasValue
                     ? $"{slot.SavedAt.Value.ToLocalTime():yyyy-MM-dd HH:mm}"
                     : "";
+                
                 WriteLineWithRightJustify(2, y++, $"{marker} [{slot.Index}] {slot.DisplayName}", right);
             }
-
+            
             y++;
+
             if (!string.IsNullOrEmpty(_info))
                 WriteAt(2, y++, _info);
 
-            WriteAt(2, y++, "                      Entrée: Charger  |  Echap: Retour");
+            WriteAt(2, y++, "                      Enter: Load  |  Escape: Back");
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -45,7 +49,8 @@ namespace GameConsole.MenusSystem
             if (key.Key == ConsoleKey.Escape)
             {
                 Console.Clear();
-                Manager.SwitchTo(MenuManager.IndexMenu.Parametre);
+                Manager.SwitchMenu(MenuManager.IndexMenu.PARAMETER);
+
                 return;
             }
 
@@ -56,13 +61,15 @@ namespace GameConsole.MenusSystem
             {
                 _selectedSlot = (int)key.Key - (int)ConsoleKey.D0;
                 Draw();
+
                 return;
             }
 
             if (key.Key == ConsoleKey.Enter)
             {
-                bool ok = SaveSystem.TryLoad(_selectedSlot, FF7_Temporary.GameManager.GetInstance());
-                _info = ok ? "Chargement réussi." : "Échec du chargement.";
+                bool ok = SaveSystem.TryLoad(_selectedSlot, GameManager.Instance);
+                _info = ok ? "Loading successful." : "Loading failed.";
+
                 Draw();
             }
         }

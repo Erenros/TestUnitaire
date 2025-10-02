@@ -1,27 +1,33 @@
 ﻿using System;
-using FF7_Temporary.Persistence;
+using Roflue;
+using Roflue.Persistence;
 
 namespace GameConsole.MenusSystem
 {
     public sealed class MenuSave : Menus
     {
-        private int _selectedSlot = 1;
-        private string _typedName = "";
+        private int _selectedSlot;
+        private string _typedName;
 
-        public MenuSave(MenuManager manager) : base(manager) { }
+        public MenuSave(MenuManager manager) : base(manager) 
+        {
+            _selectedSlot = 1;
+            _typedName = "";
+        }
 
         public override void Activate()
         {
-            base.Activate();
             _selectedSlot = 1;
             _typedName = "";
+            
+            base.Activate();
             Draw();
         }
 
         public override void Draw()
         {
             Console.Clear();
-            WriteCentered("=== SAUVEGARDER ===", 1);
+            WriteCentered("=== SAVE ===", 1);
 
             int y = 3;
             foreach (var slot in SaveSystem.EnumerateSlots())
@@ -34,8 +40,8 @@ namespace GameConsole.MenusSystem
             }
 
             y++;
-            WriteAt(2, y++, $"Nom de la sauvegarde: {_typedName}");
-            WriteAt(2, y++, "Entrée: Sauver | Backspace: Effacer nom | Echap: Retour  ");
+            WriteAt(2, y++, $"Save name: {_typedName}");
+            WriteAt(2, y++, "Enter: Save | Backspace: Delete name | Escape: Back  ");
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -43,7 +49,8 @@ namespace GameConsole.MenusSystem
             if (key.Key == ConsoleKey.Escape)
             {
                 Console.Clear();
-                Manager.SwitchTo(MenuManager.IndexMenu.Parametre);
+                Manager.SwitchMenu(MenuManager.IndexMenu.PARAMETER);
+
                 return;
             }
 
@@ -54,22 +61,25 @@ namespace GameConsole.MenusSystem
             {
                 _selectedSlot = (int)key.Key - (int)ConsoleKey.D0;
                 Draw();
+
                 return;
             }
 
             if (key.Key == ConsoleKey.Enter)
             {
-                SaveSystem.Save(_selectedSlot, _typedName, FF7_Temporary.GameManager.GetInstance());
-                Manager.SwitchTo(MenuManager.IndexMenu.Parametre);
+                SaveSystem.Save(_selectedSlot, _typedName, GameManager.Instance);
+                Manager.SwitchMenu(MenuManager.IndexMenu.PARAMETER);
+
                 return;
             }
 
             if (key.Key == ConsoleKey.Backspace)
             {
-                // [..^1] reprend la chaine de caracteres sauf le dernier
-                // [^1] donne le dernier caractère
-                //[1..^1] → enleve le premier caractère et affiche jusqu'au dernier-1 caractere
+                // [..^1] retrieves the string except for the last character
+                // [^1] returns the last character
+                //[1..^1] removes the first character and displays up to the last-1 character
                 if (_typedName.Length > 0) _typedName = _typedName[..^1];
+
                 Draw();
                 return;
             }

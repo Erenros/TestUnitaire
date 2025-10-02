@@ -8,7 +8,7 @@ using static Roflue.EntityManager;
 
 namespace Roflue
 {
-    public sealed class EntityManager
+    internal sealed class EntityManager
     {
         public enum entityType
         {

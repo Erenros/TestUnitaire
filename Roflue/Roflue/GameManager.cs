@@ -15,7 +15,7 @@ using GameConsole.MenusSystem;
 
 namespace Roflue
 {
-    public sealed class GameManager
+    internal sealed class GameManager
     {
         public GameManager() { }
 
@@ -29,15 +29,12 @@ namespace Roflue
         private Fighter _knight;
         private Fighter _ennemy;
 
-        EntityManager _entityManager;
-        Grid _grid;
-        GameState _gameState;
-        Map _gamemap;
-        ImageParser _imageParser;
-        MapRenderer _maprenderer;
-        InputManager _inputManager;
-        MenuManager _menu;
-        Inventory _inventory;
+        private Map _gamemap;
+        private ImageParser _imageParser;
+        private MapRenderer _maprenderer;
+        private InputManager _inputManager;
+        private MenuManager _menu;
+        private Inventory _inventory;
 
         public Inventory GetInventoryRef() => _inventory;
 
@@ -93,7 +90,6 @@ namespace Roflue
             Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
 
             _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
-            _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
 
             string inputPlayer;
 
@@ -104,7 +100,6 @@ namespace Roflue
                 switch (_gameState.ActualGameState)
                 {
                     case GameState.GState.MAINMENU:
-
                         PlayerWin();
                         Console.WriteLine(_sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
                         FinishTurn();
@@ -113,7 +108,7 @@ namespace Roflue
                         break;
                     case GameState.GState.DUNGEON:
                         // Map visible uniquement si le Menu PRINCIPAL est actif.
-                        if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.Principal)
+                        if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.MAIN)
                         {
                             Vector2 playerPos = _entityManager.GetPlayer().Pos;
                             _maprenderer.printgame(playerPos.X, playerPos.Y);
@@ -170,13 +165,13 @@ namespace Roflue
             //_entityManager.GetSorcerer().StatsManager.LevelUp();
 
             //sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
-            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
-            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 2);
-            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
-            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 3);
-            Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
-            _sorcerer.SkillManager.UseSkill(_sorcerer, _entityManager.GetEnnemy(), 3);
-            Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 2);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+            //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 3);
+            //Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+            //_sorcerer.SkillManager.UseSkill(_sorcerer, _entityManager.GetEnnemy(), 3);
+            //Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
 
             //_entityManager.GetSorcerer().StatsManager.Heal(10);
             //_gameState.ChangeState(GameState.GState.DUNGEON);
@@ -193,7 +188,7 @@ namespace Roflue
                     name: "Potion de Soin",
                     pos: new Vector2(0, 0),
                     valeur: 20,
-                    type: ItemUsageType.Bonus,
+                    type: ItemUsageType.BONUS,
                     description: "Récupère 20 HP"
                 ),
                 new Item(
@@ -201,7 +196,7 @@ namespace Roflue
                     name: "Potion de Force",
                     pos: new Vector2(0, 0),
                     valeur: 20,
-                    type: ItemUsageType.Bonus,
+                    type: ItemUsageType.BONUS,
                     description: "Gagne 20 de Force"
                 ),
                 new Item(
@@ -209,7 +204,7 @@ namespace Roflue
                     name: "Potion de Ralentissement",
                     pos: new Vector2(0, 0),
                     valeur: 20,
-                    type: ItemUsageType.Malus,
+                    type: ItemUsageType.MALUS,
                     description: "Perd 20 Vitesse (ennemis)"
                 ),
                 new Item(
@@ -217,7 +212,7 @@ namespace Roflue
                     name: "Artefact Maudit",
                     pos: new Vector2(0, 0),
                     valeur: 0,
-                    type: ItemUsageType.Consommable,
+                    type: ItemUsageType.CONSOMMABLE,
                     description: "Met les HP de l’adversaire à 0"
                 ),
                 new Item(
@@ -225,7 +220,7 @@ namespace Roflue
                     name: "Clef en Fer",
                     pos: new Vector2(0, 0),
                     valeur: 0,
-                    type: ItemUsageType.Ressource,
+                    type: ItemUsageType.RESSOURCE,
                     description: "Ouvre une porte"
                 ),
             };

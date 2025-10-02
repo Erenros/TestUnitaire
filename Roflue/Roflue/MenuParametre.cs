@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Roflue;
+using System;
 
 namespace GameConsole.MenusSystem
 {
@@ -15,15 +16,15 @@ namespace GameConsole.MenusSystem
         public override void Draw()
         {
             Console.Clear();
-            WriteCentered("=== PARAMETRES ===", 1);
+            WriteCentered("=== PARAMETERS ===", 1);
 
             int y = 4;
-            WriteAt(2, y++, "[1] Sauvegarder");
-            WriteAt(2, y++, "[2] Charger une partie");
-            WriteAt(2, y++, "[3] Nouvelle partie");
-            WriteAt(2, y++, "[4] Quitter");
+            WriteAt(2, y++, "[1] SAVE");
+            WriteAt(2, y++, "[2] Load Game");
+            WriteAt(2, y++, "[3] New Game");
+            WriteAt(2, y++, "[4] Exit");
             y++;
-            WriteAt(2, y, "Echap: Retour");
+            WriteAt(2, y, "Escape: Back");
         }
 
         public override void HandleInput(ConsoleKeyInfo key)
@@ -32,21 +33,20 @@ namespace GameConsole.MenusSystem
             {
                 case ConsoleKey.D1:
                 case ConsoleKey.NumPad1:
-                    Manager.SwitchTo(MenuManager.IndexMenu.Save);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.SAVE);
                     break;
 
                 case ConsoleKey.D2:
                 case ConsoleKey.NumPad2:
-                    Manager.SwitchTo(MenuManager.IndexMenu.Load);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.LOAD);
                     break;
 
                 case ConsoleKey.D3:
                 case ConsoleKey.NumPad3:
 
-                    // Réinitialise l’état du jeu
-                    // Actuellement reset l'inventaire
-                    var gm = FF7_Temporary.GameManager.GetInstance();
-                    gm.GetInventoryRef().RestoreQuantitiesByName(new System.Collections.Generic.Dictionary<string, int>());
+                    //Resets the game state
+                    //Currently resets the inventory
+                    GameManager.Instance.GetInventoryRef().RestoreQuantitiesByName(new System.Collections.Generic.Dictionary<string, int>());
                     Draw();
                     break;
 
@@ -57,7 +57,7 @@ namespace GameConsole.MenusSystem
 
                 case ConsoleKey.Escape:
                     Console.Clear();
-                    Manager.SwitchTo(MenuManager.IndexMenu.Principal);
+                    Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
                     break;
             }
         }

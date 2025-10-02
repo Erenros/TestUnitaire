@@ -1,32 +1,37 @@
 ﻿using System;
 using System.Collections.Generic;
-using FF7_Temporary;
+using Roflue;
 
 namespace GameConsole.MenusSystem
 {
-    // Affiche jusqu’à 9 items avec quantité > 0 (touches 1..9 / NumPad1..9).
-    // Appuyer sur la touche associée "utilise" l'objet puis décrémente la quantité de 1.
+    //Displays up to 9 items with quantity > 0 (keys 1..9 / NumPad1..9).
+    //Pressing the associated key “uses” the item and then decrements the quantity by 1.
 
     public sealed class MenuInventaire : Menus
     {
-        private readonly Dictionary<ConsoleKey, int> _slotToInvIndex = new();
-        private string _info = string.Empty;
+        private readonly Dictionary<ConsoleKey, int> _slotToInvIndex;
+        private string _info;
 
-        public MenuInventaire(MenuManager manager) : base(manager) { }
+        public MenuInventaire(MenuManager manager) : base(manager) 
+        {
+            _slotToInvIndex = new Dictionary<ConsoleKey, int>();
+            _info = string.Empty;
+        }
 
         public override void Activate()
         {
-            base.Activate();
             _info = string.Empty;
+
+            base.Activate();
             Draw();
         }
 
         public override void Draw()
         {
             Console.Clear();
-            WriteCentered("=== INVENTAIRE ===", 1);
+            WriteCentered("=== INVENTORY ===", 1);
 
-            var inv = GameManager.GetInstance().GetInventoryRef();
+            var inv = GameManager.Instance.GetInventoryRef();
             var entries = inv.GetEntriesWithStockSortedByName();
 
             _slotToInvIndex.Clear();
@@ -35,7 +40,7 @@ namespace GameConsole.MenusSystem
 
             if (entries.Count == 0)
             {
-                WriteCentered("[Aucun objet en stock]", line++);
+                WriteCentered("[No items in stock]", line++);
             }
             else
             {
@@ -43,7 +48,7 @@ namespace GameConsole.MenusSystem
                 {
                     if (slot > 9) break;
 
-                    // Associer la touche "1..9" ET "NumPad1..9" au même item
+                    //Assign the “1..9” AND “NumPad1..9” keys to the same item
                     var keyMain = (ConsoleKey)((int)ConsoleKey.D0 + slot);
                     var keyPad = (ConsoleKey)((int)ConsoleKey.NumPad0 + slot);
                     _slotToInvIndex[keyMain] = index;
@@ -57,7 +62,9 @@ namespace GameConsole.MenusSystem
             }
 
             line += 1;
-            WriteAt(2, line++, "                                    Echap: Retour");
+
+            WriteAt(2, line++, "                                    Escape: Back");
+
             if (!string.IsNullOrEmpty(_info))
                 WriteAt(2, line, _info);
         }
@@ -67,26 +74,26 @@ namespace GameConsole.MenusSystem
             if (key.Key == ConsoleKey.Escape)
             {
                 Console.Clear();
-                Manager.SwitchTo(MenuManager.IndexMenu.Principal);
+                Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
+
                 return;
             }
 
             if (_slotToInvIndex.TryGetValue(key.Key, out var invIndex))
             {
-                var gm = GameManager.GetInstance();
-                var inv = gm.GetInventoryRef();
+                var inv = GameManager.Instance.GetInventoryRef();
                 var item = inv.GetItem(invIndex);
 
-                // Simuler l'utilisation
+                //Simulate use
                 //------------------------------------------
-                // --> Aucun effet réel pour le moment
+                // --> No effect for now
                 //------------------------------------------
 
                 item.Use();
                 inv.Remove(invIndex, 1);
 
                 int qtyAfter = inv.GetQuantity(invIndex);
-                _info = $"Utilisé: {item.Name}. Quantité restante: {qtyAfter}";
+                _info = $"Use: {item.Name}. Remaining quantity: {qtyAfter}";
 
                 Draw();
             }

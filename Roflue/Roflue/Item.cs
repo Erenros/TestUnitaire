@@ -1,19 +1,17 @@
 ﻿using System;
 using System.Numerics;
 
-namespace FF7_Temporary
+namespace Roflue
 {
-    // Type d’utilisation de l’Item (catégorie).
     public enum ItemUsageType
     {
-        Bonus,        // Ex: Potion de Soin (+20 HP), Potion de Force (+20 Force)
-        Malus,        // Ex: Potion de Ralentissement (-20 Vitesse pour les ennemis)
-        Consommable,  // Ex: Artefact Maudit (effet spécial terrain/adversaire)
-        Ressource     // Ex: Clef (utilisé ailleurs, pas d’effet direct)
+        BONUS,
+        MALUS,
+        CONSOMMABLE,
+        RESSOURCE
     }
 
-    // Un Item du jeu. Hérite de Entity
-    public class Item : Entity
+    internal class Item : Entity
     {
         public ItemUsageType TypeUtilisation { get; }
         public int Valeur { get; }
@@ -31,24 +29,22 @@ namespace FF7_Temporary
         {
             switch (TypeUtilisation)
             {
-                case ItemUsageType.Bonus:
-                    Console.WriteLine($" \n [ITEM] {Name} (BONUS) : +{Valeur} appliqué à notre équipe.");
-                    //Application de l'effet de soin ou de boost sur une entité
+                case ItemUsageType.BONUS:
+                    Console.WriteLine($" \n [ITEM] {Name} (BONUS) : +{Valeur} applied to our team.");
                     break;
 
-                case ItemUsageType.Malus:
-                    Console.WriteLine($" \n [ITEM] {Name} (MALUS) : -{Valeur} appliqué aux ennemis.");
-                    //Application de l'effet de malus sur une entité
+                case ItemUsageType.MALUS:
+                    Console.WriteLine($" \n [ITEM] {Name} (MALUS) : -{Valeur} applied to our ennemies.");
                     break;
 
-                case ItemUsageType.Consommable:
-                    Console.WriteLine($" \n[ITEM] {Name} (CONSOMMABLE) déclenche son effet spécial !");
+                case ItemUsageType.CONSOMMABLE:
+                    Console.WriteLine($" \n[ITEM] {Name} (CONSOMMABLE) activates its special effect !");
                     //Autre switch dans la continuité pour l'effet spécial en question ?
                     //ex: case: ArtefactMaudit --> Ennemy = 0 HP
                     break;
 
-                case ItemUsageType.Ressource:
-                    Console.WriteLine($" \n[ITEM] {Name} (RESSOURCE) – pas d’effet direct.");
+                case ItemUsageType.RESSOURCE:
+                    Console.WriteLine($" \n[ITEM] {Name} (RESSOURCE) - no direct effect.");
                     break;
             }
         }
