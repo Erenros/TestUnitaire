@@ -10,38 +10,35 @@ namespace Roflue
     {
         public GameState()
         {
-            ActualGameState = GState.MAINMENU;
+            ActualGameState = GState.EXPLORATION;
         }
         public enum GState
         {
-            MAINMENU,
-            TEAMMENU,
-            DUNGEON,
+            EXPLORATION,
+            MENU,
             FIGHT,
             EXIT
         }
+
         public GState ActualGameState
         {
             get; private set;
         }
 
-        private readonly bool[,] _stateTransitions =
+        private static readonly bool[,] _allow =
         {
-                 // To: MAINMENU, TEAMMENU, DUNGEON, FIGHT, EXIT
-    /* From MAINMENU */ { false,  false,    true,    false, true  },
-    /* From TEAMMENU */ { true,   false,    true,    false, true  },
-    /* From DUNGEON */  { false,  true,     false,   true,  false  },
-    /* From FIGHT */    { true,   true,     true,    false, false  },
-    /* From EXIT */     { false,  false,    false,   false, false  }
+            // to:          EXPLORATION,     MENU,   FIGHT,   EXIT
+            /* EXPLORATION */ { true,        true,   true,    true  },
+            /* MENU        */ { true,        true,   true,    true  },
+            /* FIGHT       */ { true,        true,   true,    true  },
+            /* EXIT        */ { false,       false,  false,    true  }
+    };
 
-        };
         public void ChangeState(GState toState)
         {
             if (toState == ActualGameState) return;
-
-            //if (_stateTransitions[(int)_actualGameState, (int)toState] == false) throw new ArgumentException("Not expected behavior when changing state. Check _stateTransitions"); -> maybe too harsh ?
-            if (_stateTransitions[(int)ActualGameState, (int)toState] == false) return;
-            ActualGameState = toState;
+            if (_allow[(int)ActualGameState, (int)toState])
+                ActualGameState = toState;
         }
     }
 }
