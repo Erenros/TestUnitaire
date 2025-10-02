@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 
 namespace Roflue
 {
@@ -13,11 +14,12 @@ namespace Roflue
 
         public int CountKnownItems() => _itemsByIndex.Count;
 
-        public Inventory() 
+        public Inventory()
         {
             _itemsByIndex = new Dictionary<int, Item>();
             _indexByName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             _quantities = Array.Empty<int>();
+            InitInventoryAndItems();
         }
 
         public void RegisterAllItems(IEnumerable<Item> allItems)
@@ -124,5 +126,63 @@ namespace Roflue
 
         public int GetQuantity(string itemName) =>
             _indexByName.TryGetValue(itemName, out var idx) ? GetQuantity(idx) : 0;
+
+        public void InitInventoryAndItems()
+        {
+            var allItems = new List<Item>
+            {
+                new Item(
+                    id: 100,
+                    name: "Potion de Soin",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.BONUS,
+                    description: "Récupère 20 HP"
+                ),
+                new Item(
+                    id: 101,
+                    name: "Potion de Force",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.BONUS,
+                    description: "Gagne 20 de Force"
+                ),
+                new Item(
+                    id: 102,
+                    name: "Potion de Ralentissement",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.MALUS,
+                    description: "Perd 20 Vitesse (ennemis)"
+                ),
+                new Item(
+                    id: 103,
+                    name: "Artefact Maudit",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.CONSOMMABLE,
+                    description: "Met les HP de l’adversaire à 0"
+                ),
+                new Item(
+                    id: 104,
+                    name: "Clef en Fer",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.RESSOURCE,
+                    description: "Ouvre une porte"
+                ),
+            };
+
+            RegisterAllItems(allItems);
+
+            RestoreQuantitiesByName(new Dictionary<string, int>
+            {
+                ["Potion de Soin"] = 20,
+                ["Potion de Force"] = 5,
+                ["Potion de Ralentissement"] = 5,
+                ["Artefact Maudit"] = 1,
+                ["Clef en Fer"] = 3,
+            });
+        }
     }
 }

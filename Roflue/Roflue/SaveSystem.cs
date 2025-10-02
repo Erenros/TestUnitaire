@@ -59,7 +59,7 @@ namespace Roflue.Persistence
                     {
                         Index = i,
                         FilePath = path,
-                        DisplayName = "(vide)",
+                        DisplayName = "(empty)",
                         SavedAt = null,
                         Exists = false
                     };
@@ -85,7 +85,7 @@ namespace Roflue.Persistence
                         {
                             Index = i,
                             FilePath = path,
-                            DisplayName = "(corrompu)",
+                            DisplayName = "(corrupted)",
                             SavedAt = null,
                             Exists = true
                         };

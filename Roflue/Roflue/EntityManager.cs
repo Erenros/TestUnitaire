@@ -61,6 +61,7 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+            FighterOnEntityDictionary++;
         }
 
         public void CreateSorcerer(string name, Vector2 pos, Vector2 scale, ElementType elementType)
@@ -69,6 +70,7 @@ namespace Roflue
             Entity newEntity = new Fighter(_entityList.Count, name, pos, scale, entityTypeEnum, elementType);
 
             _entityList.Add(entityTypeEnum, newEntity);
+            FighterOnEntityDictionary++;
         }
 
         public void CreateEnnemy(string name, Vector2 pos, Vector2 scale, ElementType elementType)

@@ -56,6 +56,8 @@ namespace Roflue
         {
             _entityManager = new EntityManager();
             _gameState = new GameState();
+            _inventory = new Inventory();
+
             IsPlayerTurn = true;
 
             _sorcerer = _entityManager.GetSorcerer();
@@ -75,7 +77,6 @@ namespace Roflue
             
             _menu = new MenuManager(menuHeight: 8);
             _menu.Open();
-            InitInventoryAndItems();
         }
 
         public void GameLoop()
@@ -189,66 +190,6 @@ namespace Roflue
             //_gameState.ChangeState(GameState.GState.DUNGEON);
         }
 
-        private void InitInventoryAndItems()
-        {
-            _inventory = new Inventory();
-
-            var allItems = new List<Item>
-            {
-                new Item(
-                    id: 100,
-                    name: "Potion de Soin",
-                    pos: new Vector2(0, 0),
-                    valeur: 20,
-                    type: ItemUsageType.BONUS,
-                    description: "Récupère 20 HP"
-                ),
-                new Item(
-                    id: 101,
-                    name: "Potion de Force",
-                    pos: new Vector2(0, 0),
-                    valeur: 20,
-                    type: ItemUsageType.BONUS,
-                    description: "Gagne 20 de Force"
-                ),
-                new Item(
-                    id: 102,
-                    name: "Potion de Ralentissement",
-                    pos: new Vector2(0, 0),
-                    valeur: 20,
-                    type: ItemUsageType.MALUS,
-                    description: "Perd 20 Vitesse (ennemis)"
-                ),
-                new Item(
-                    id: 103,
-                    name: "Artefact Maudit",
-                    pos: new Vector2(0, 0),
-                    valeur: 0,
-                    type: ItemUsageType.CONSOMMABLE,
-                    description: "Met les HP de l’adversaire à 0"
-                ),
-                new Item(
-                    id: 104,
-                    name: "Clef en Fer",
-                    pos: new Vector2(0, 0),
-                    valeur: 0,
-                    type: ItemUsageType.RESSOURCE,
-                    description: "Ouvre une porte"
-                ),
-            };
-
-            _inventory.RegisterAllItems(allItems);
-
-            _inventory.RestoreQuantitiesByName(new Dictionary<string, int>
-            {
-                ["Potion de Soin"] = 20,
-                ["Potion de Force"] = 5,
-                ["Potion de Ralentissement"] = 5,
-                ["Artefact Maudit"] = 1,
-                ["Clef en Fer"] = 3,
-            });
-        }
-
         public void ResetGame()
         {
             IsPlayerTurn = true;
@@ -261,8 +202,7 @@ namespace Roflue
             var spawn = _maprenderer.GetPlayerSpawnPoint();
             _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", spawn, new Vector2(1, 1));
 
-
-            InitInventoryAndItems();
+            _inventory.InitInventoryAndItems();
 
             _gameState = new GameState();
             _menu?.SwitchMenu(MenuManager.IndexMenu.MAIN);
