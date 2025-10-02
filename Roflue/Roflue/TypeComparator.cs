@@ -40,7 +40,7 @@ namespace Roflue
 
         private readonly EfficacityState[,] _typeComparator =
         {
-                   // To: FIRE,                   GRASS,                     GROUND,                   ELECTRIC,                WATER
+                   // To: FIRE,                       GRASS,                         GROUND,                       ELECTRIC,                    WATER
     /* From FIRE */     { EfficacityState.NEUTRAL,    EfficacityState.EFFECTIVE,     EfficacityState.NEUTRAL,      EfficacityState.NEUTRAL,     EfficacityState.RESISTED,  },
     /* From GRASS */    { EfficacityState.RESISTED,   EfficacityState.NEUTRAL,       EfficacityState.EFFECTIVE,    EfficacityState.NEUTRAL,     EfficacityState.NEUTRAL  },
     /* From GROUND */   { EfficacityState.NEUTRAL,    EfficacityState.RESISTED,      EfficacityState.NEUTRAL,      EfficacityState.EFFECTIVE,   EfficacityState.NEUTRAL  },
@@ -70,6 +70,30 @@ namespace Roflue
 
                 default:
                     return 1;
+            }
+        }
+
+        public ElementType GetWeaknessType(ElementType target)
+        {
+            switch (target)
+            {
+                case ElementType.FIRE:
+                    return ElementType.WATER;
+
+                case ElementType.GRASS:
+                    return ElementType.FIRE;
+
+                case ElementType.GROUND:
+                    return ElementType.GRASS;
+
+                case ElementType.ELECTRIC:
+                    return ElementType.GROUND;
+
+                case ElementType.WATER:
+                    return ElementType.ELECTRIC;
+
+                default:
+                    return ElementType.ELECTRIC;
             }
         }
     }
