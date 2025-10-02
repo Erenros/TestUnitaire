@@ -31,6 +31,7 @@ namespace Roflue
         ACTUAL_CRITDAMAGE,
         ACTUAL_XP
     }
+
     internal class StatsManager
     {
         public StatsManager(EntityManager.entityType entType) 

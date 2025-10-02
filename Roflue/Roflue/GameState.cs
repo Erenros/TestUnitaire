@@ -10,7 +10,7 @@ namespace Roflue
     {
         public GameState()
         {
-            _actualGameState = GState.MAINMENU;
+            ActualGameState = GState.MAINMENU;
         }
         public enum GState
         {
@@ -20,7 +20,7 @@ namespace Roflue
             FIGHT,
             EXIT
         }
-        public GState _actualGameState
+        public GState ActualGameState
         {
             get; private set;
         }
@@ -37,11 +37,11 @@ namespace Roflue
         };
         public void ChangeState(GState toState)
         {
-            if (toState == _actualGameState) return;
+            if (toState == ActualGameState) return;
 
             //if (_stateTransitions[(int)_actualGameState, (int)toState] == false) throw new ArgumentException("Not expected behavior when changing state. Check _stateTransitions"); -> maybe too harsh ?
-            if (_stateTransitions[(int)_actualGameState, (int)toState] == false) return;
-            _actualGameState = toState;
+            if (_stateTransitions[(int)ActualGameState, (int)toState] == false) return;
+            ActualGameState = toState;
         }
     }
 }

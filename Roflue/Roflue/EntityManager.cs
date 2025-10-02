@@ -34,7 +34,7 @@ namespace Roflue
 
         private entityType _entityType;
         public entityType GetEntityType() => _entityType;
-        public int _fighterOnEntityDictionary { get; set; }
+        public int FighterOnEntityDictionary { get; set; }
 
         public EntityManager() 
         {
@@ -50,6 +50,7 @@ namespace Roflue
         public void CreateEntity(entityType entityTypeEnum, string name, Vector2 pos, Vector2 scale)
         {
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
+
             _entityList.Add(entityTypeEnum, newEntity);
             Console.WriteLine(newEntity.EntityType);
         }

@@ -20,7 +20,7 @@ namespace Roflue
 
             SkillManager = new SkillManager();
             StatsManager = new StatsManager(entityType);
-            _elemType = elementType;
+            ElemType = elementType;
             IsDead = false;
         }
 
@@ -29,6 +29,6 @@ namespace Roflue
 
         public bool IsDead { get; set; }
         
-        public ElementType _elemType;
+        public ElementType ElemType { get; private set; }
     }
 }

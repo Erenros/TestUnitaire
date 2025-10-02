@@ -13,13 +13,15 @@ namespace Roflue
 
         public GameManager() { }
 
-        EntityManager _entityManager;
-        GameState _gameState;
-        public int _numberOfDeath { get; private set; }
+        private EntityManager _entityManager;
+        private GameState _gameState;
+        public int NumberOfDeath { get; private set; }
 
-        public bool _isPlayerTurn { get; private set; }
+        public bool IsPlayerTurn { get; private set; }
 
-        Fighter sorcerer;
+        private Fighter _sorcerer;
+        private Fighter _knight;
+        private Fighter _ennemy;
 
         private static GameManager _instance;
         public static GameManager Instance
@@ -38,32 +40,34 @@ namespace Roflue
         {
             _entityManager = new EntityManager();
             _gameState = new GameState();
-            _isPlayerTurn = true;
+            IsPlayerTurn = true;
 
-            sorcerer = _entityManager.GetSorcerer();
+            _sorcerer = _entityManager.GetSorcerer();
+            _knight = _entityManager.GetKnight();
+            _ennemy = _entityManager.GetEnnemy();
         }
 
         public void GameLoop()
         {
             Fighter sorcerer = _entityManager.GetSorcerer();
 
-            Console.WriteLine(_entityManager.GetKnight().ID + " " + _entityManager.GetKnight().Name + " " + _entityManager.GetKnight().Pos + " " + _entityManager.GetKnight().Scale + " " + _entityManager.GetKnight().EntityType);
+            Console.WriteLine(_knight.ID + " " + _knight.Name + " " + _knight.Pos + " " + _knight.Scale + " " + _knight.EntityType);
             Console.WriteLine("---------------------------------");
-            Console.WriteLine(sorcerer.ID + " " + sorcerer.Name + " " + sorcerer.Pos + " " + sorcerer.Scale + " " + sorcerer.EntityType);
+            Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
 
             sorcerer.Pos += new Vector2(1, 1);
-            Console.WriteLine(sorcerer.ID + " " + sorcerer.Name + " " + sorcerer.Pos + " " + sorcerer.Scale + " " + sorcerer.EntityType);
+            Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
 
             _entityManager.GetKnight().StatsManager.Heal(10f);
 
-            while (_gameState._actualGameState != GameState.GState.EXIT)
+            while (_gameState.ActualGameState != GameState.GState.EXIT)
             {
-                switch (_gameState._actualGameState)
+                switch (_gameState.ActualGameState)
                 {
                     case GameState.GState.MAINMENU:
 
                         PlayerWin();
-                        Console.WriteLine(sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
+                        Console.WriteLine(_sorcerer.StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
                         FinishTurn();
                         break;
                     case GameState.GState.TEAMMENU:
@@ -82,14 +86,14 @@ namespace Roflue
 
         public void FinishTurn()
         {
-            _isPlayerTurn = !_isPlayerTurn;
+            IsPlayerTurn = !IsPlayerTurn;
         }
 
         public void AddDeath()
         {
-            _numberOfDeath++;
+            NumberOfDeath++;
 
-            if (_numberOfDeath >= EntityManager.GetInstance()._fighterOnEntityDictionary)
+            if (NumberOfDeath >= EntityManager.GetInstance().FighterOnEntityDictionary)
                 GameOver();
         }
 
@@ -109,12 +113,12 @@ namespace Roflue
             //_entityManager.GetSorcerer().StatsManager.LevelUp();
 
             //sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
-            sorcerer.SkillManager.LearnNewSkill(sorcerer, 1);
-            sorcerer.SkillManager.LearnNewSkill(sorcerer, 2);
-            sorcerer.SkillManager.LearnNewSkill(sorcerer, 0);
-            sorcerer.SkillManager.LearnNewSkill(sorcerer, 3);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 2);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 0);
+            _sorcerer.SkillManager.LearnNewSkill(_sorcerer, 3);
             Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
-            sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 3);
+            _sorcerer.SkillManager.UseSkill(_sorcerer, _entityManager.GetEnnemy(), 3);
             Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
 
             //_entityManager.GetSorcerer().StatsManager.Heal(10);

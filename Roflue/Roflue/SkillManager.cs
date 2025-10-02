@@ -34,17 +34,15 @@ namespace Roflue
             BASICATTACK
         }
 
-        public TypeComparator TypeComparator { get; private set; } = new();
-
-        public List<Skill> AllSkills { get; set; }
-
         Skill _fireBall; 
         Skill _heal;
         Skill _trucDeOuf;
         Skill _basicAttack;
+        public List<Skill> AllSkills { get; private set; }
+
+        public TypeComparator TypeComparator { get; private set; } = new();
 
         System.Random rand;
-
 
         public void LearnNewSkill(Fighter fighter, int allSkillIndex)
         {
@@ -101,7 +99,7 @@ namespace Roflue
         {
             Console.WriteLine($"{caster.Name} cast {caster.ListLearnedSkill[index].Name} on {target.Name} !");
 
-            float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster._elemType, target._elemType);
+            float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
             target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power * multiplierElem);
         }
@@ -117,7 +115,7 @@ namespace Roflue
         {
             Console.WriteLine($"{caster.Name} deals too much damage on {target.Name} !");
 
-            float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster._elemType, target._elemType);
+            float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
             target.StatsManager.TakeDamage(caster.ListLearnedSkill[index].Power * multiplierElem);
         }
 
