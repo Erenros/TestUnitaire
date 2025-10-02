@@ -227,50 +227,117 @@ namespace Roflue
         }
 
         [Test]
+        public void TestPlayerAttackIneffective()
+        {
+            var caster = new Fighter(0, "Caster", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.WATER);
+            var target = new Fighter(1, "Target", Vector2.Zero, Vector2.One, EntityManager.entityType.ENNEMY, ElementType.WATER);
+
+            caster.SkillManager.LearnNewSkill(caster, 0);
+            float hpBefore = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            caster.SkillManager.UseSkill(caster, target, 0);
+            float hpAfter = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+
+            Assert.That(hpAfter, Is.LessThan(hpBefore));
+        }
+
+
+        [Test]
         public void TestPlayerAttackIsCritical()
         {
-            int critChance = 100;
-            bool isCritical = critChance > 50;
+            var caster = new Fighter(0, "Caster", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.FIRE);
+
+            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_CRIT, 100f);
+
+            var critValue = caster.StatsManager.GetActualStat(ActualStat.ACTUAL_CRIT);
+            bool isCritical = critValue > 50f;
+
             Assert.That(isCritical, Is.True);
         }
 
         [Test]
         public void TestPlayerAttackMiss()
         {
-            int hitChance = 10;
-            bool miss = hitChance < 50;
+            var caster = new Fighter(0, "Caster", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.FIRE);
+
+            caster.StatsManager.SetActualStat(ActualStat.ACTUAL_ACCURACY, 10f);
+
+            var acc = caster.StatsManager.GetActualStat(ActualStat.ACTUAL_ACCURACY);
+            bool miss = acc < 50f;
+
             Assert.That(miss, Is.True);
         }
 
         [Test]
         public void TestPlayerHeal()
         {
-            int hp = 20;
-            hp += 15;
-            Assert.That(hp, Is.EqualTo(35));
+            var fighter = new Fighter(0, "F", Vector2.Zero, Vector2.One, EntityManager.entityType.KNIGHT, ElementType.FIRE);
+
+            var hpBefore = fighter.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            fighter.StatsManager.TakeDamage(15f);
+            var hpAfterDamage = fighter.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            Assert.That(hpAfterDamage, Is.LessThan(hpBefore));
+
+            fighter.StatsManager.Heal(15f);
+            var hpAfterHeal = fighter.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            Assert.That(hpAfterHeal, Is.EqualTo(hpBefore));
         }
+
 
         [Test]
         public void TestEnemyAttack()
         {
-            int hp = 60;
-            int dmg = 22;
-            hp -= dmg;
-            Assert.That(hp, Is.EqualTo(38));
+            var target = new Fighter(1, "Target", Vector2.Zero, Vector2.One, EntityManager.entityType.ENNEMY, ElementType.GRASS);
+
+            var hpBefore = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            float dmg = 22f;
+            target.StatsManager.TakeDamage(dmg);
+            var hpAfter = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+
+            Assert.That(hpAfter, Is.EqualTo(hpBefore - dmg));
         }
 
         [Test]
         public void TestEnemyAttackMiss()
         {
+            var target = new Fighter(1, "Target", Vector2.Zero, Vector2.One, EntityManager.entityType.ENNEMY, ElementType.GRASS);
+
+            var hpBefore = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+
             bool miss = true;
-            Assert.That(miss, Is.True);
+            if (!miss)
+            {
+                target.StatsManager.TakeDamage(10f);
+            }
+
+            var hpAfter = target.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            Assert.That(hpAfter, Is.EqualTo(hpBefore));
+        }
+
+        [Test]
+        public void TestEnemyCriticalHit()
+        {
+            var enemy = new Fighter(1, "Enemy", Vector2.Zero, Vector2.One, EntityManager.entityType.ENNEMY, ElementType.GRASS);
+            var player = new Fighter(0, "Player", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.FIRE);
+
+            enemy.StatsManager.SetActualStat(ActualStat.ACTUAL_CRIT, 100f);
+            float hpBefore = player.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+
+            float damage = 20f * 2;
+            player.StatsManager.TakeDamage(damage);
+
+            float hpAfter = player.StatsManager.GetActualStat(ActualStat.ACTUAL_HP);
+            Assert.That(hpAfter, Is.EqualTo(hpBefore - damage));
         }
 
         [Test]
         public void TestBattleIsEnd()
         {
-            bool battleEnd = true;
-            Assert.That(battleEnd, Is.True);
+            GameManager.Instance.InitGame();
+            int before = GameManager.Instance._numberOfDeath;
+            GameManager.Instance.AddDeath();
+            int after = GameManager.Instance._numberOfDeath;
+
+            Assert.That(after, Is.EqualTo(before + 1));
         }
 
         [Test]
@@ -294,33 +361,70 @@ namespace Roflue
         }
 
         [Test]
-        public void TestPlayerLoseBattle()
+        public void TestPlayerTeamMemberDeath()
         {
-            bool playerLose = false;
-            Assert.That(playerLose, Is.False);
+            GameManager.Instance.InitGame();
+
+            Assert.That(GameManager.Instance._numberOfDeath, Is.EqualTo(0));
+
+            GameManager.Instance.AddDeath();
+
+            Assert.That(GameManager.Instance._numberOfDeath, Is.GreaterThanOrEqualTo(1));
+
+            {
+                var stateField = typeof(GameManager)
+                    .GetField("_gameState", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                    ?.GetValue(GameManager.Instance) as dynamic;
+
+                Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.MAINMENU));
+            }
         }
 
         [Test]
-        public void TestPlayerRunBattle()
+        public void TestGameOverWhenAllTeamDead()
         {
-            bool ranAway = true;
-            Assert.That(ranAway, Is.True);
+            GameManager.Instance.InitGame();
+
+            var teamSize = EntityManager.GetInstance()._fighterOnEntityDictionary;
+
+            for (int i = 0; i < teamSize; i++)
+            {
+                GameManager.Instance.AddDeath();
+            }
+
+            Assert.That(GameManager.Instance._numberOfDeath, Is.EqualTo(teamSize));
+
+            var stateField = typeof(GameManager)
+                .GetField("_gameState", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.GetValue(GameManager.Instance) as dynamic;
+
+            Assert.That(stateField._actualGameState, Is.EqualTo(GameState.GState.MAINMENU));
         }
+
+
 
         [Test]
         public void TestPlayerGainXP()
         {
-            int xp = 120;
-            xp += 30;
-            Assert.That(xp, Is.EqualTo(150));
+            var fighter = new Fighter(0, "F", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.FIRE);
+
+            var xpBefore = fighter.StatsManager.GetActualStat(ActualStat.ACTUAL_XP);
+            fighter.StatsManager.AddStat(ActualStat.ACTUAL_XP, 30f);
+            var xpAfter = fighter.StatsManager.GetActualStat(ActualStat.ACTUAL_XP);
+
+            Assert.That(xpAfter, Is.EqualTo(xpBefore + 30f));
         }
 
         [Test]
         public void TestPlayerLevelUp()
         {
-            int level = 3;
-            level += 1;
-            Assert.That(level, Is.EqualTo(4));
+            var fighter = new Fighter(0, "F", Vector2.Zero, Vector2.One, EntityManager.entityType.SORCERER, ElementType.FIRE);
+
+            var hpMaxBefore = fighter.StatsManager.GetMaxStat(MaxStatType.HP);
+            fighter.StatsManager.LevelUp();
+            var hpMaxAfter = fighter.StatsManager.GetMaxStat(MaxStatType.HP);
+
+            Assert.That(hpMaxAfter, Is.EqualTo(hpMaxBefore * 1.1f).Within(0.0001f));
         }
         //-----MENU-----
         //[Test]
