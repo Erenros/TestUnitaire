@@ -86,7 +86,7 @@ namespace GameConsole.MenusSystem
                     WriteAt(1, statsRowY, new string(' ', Math.Max(1, windowWidth - 1)));
                     WriteAt(2, statsRowY, lineText, ConsoleColor.Gray);
 
-                    statsRowY += 2;
+                    statsRowY += 1;
                 }
             }
 
