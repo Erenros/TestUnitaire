@@ -1,16 +1,22 @@
-﻿using System;
+﻿using ConsoleApp2;
+using Roflue;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using static Roflue.EntityManager;
+using static System.Net.Mime.MediaTypeNames;
+
+using GameConsole.MenusSystem;
 
 namespace Roflue
 {
-    internal sealed class GameManager
+    public sealed class GameManager
     {
-
         public GameManager() { }
 
         private EntityManager _entityManager;
@@ -22,6 +28,19 @@ namespace Roflue
         private Fighter _sorcerer;
         private Fighter _knight;
         private Fighter _ennemy;
+
+        EntityManager _entityManager;
+        Grid _grid;
+        GameState _gameState;
+        Map _gamemap;
+        ImageParser _imageParser;
+        MapRenderer _maprenderer;
+        InputManager _inputManager;
+        MenuManager _menu;
+        Inventory _inventory;
+
+        public Inventory GetInventoryRef() => _inventory;
+
 
         private static GameManager _instance;
         public static GameManager Instance
@@ -45,6 +64,21 @@ namespace Roflue
             _sorcerer = _entityManager.GetSorcerer();
             _knight = _entityManager.GetKnight();
             _ennemy = _entityManager.GetEnnemy();
+
+            _imageParser = new ImageParser();
+            _inputManager = new InputManager();
+            _gamemap = _imageParser.Parse(@"\..\..\..\Src\MapTest.png");
+
+            int WindowWidth = 60;
+            int WindowHeight = 30;
+
+            _maprenderer = new MapRenderer(WindowWidth, WindowHeight, _gamemap, WindowWidth/4, WindowHeight/2);
+            Console.SetWindowSize(WindowWidth, WindowHeight);
+            Console.SetBufferSize(WindowWidth, WindowHeight);
+            
+            _menu = new MenuManager(menuHeight: 8);
+            _menu.Open();
+            InitInventoryAndItems();
         }
 
         public void GameLoop()
@@ -57,6 +91,11 @@ namespace Roflue
 
             sorcerer.Pos += new Vector2(1, 1);
             Console.WriteLine(_sorcerer.ID + " " + _sorcerer.Name + " " + _sorcerer.Pos + " " + _sorcerer.Scale + " " + _sorcerer.EntityType);
+
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
+            _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", new Vector2(1, 1), new Vector2(2, 2));
+
+            string inputPlayer;
 
             _entityManager.GetKnight().StatsManager.Heal(10f);
 
@@ -73,6 +112,24 @@ namespace Roflue
                     case GameState.GState.TEAMMENU:
                         break;
                     case GameState.GState.DUNGEON:
+                        // Map visible uniquement si le Menu PRINCIPAL est actif.
+                        if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.Principal)
+                        {
+                            Vector2 playerPos = _entityManager.GetPlayer().Pos;
+                            _maprenderer.printgame(playerPos.X, playerPos.Y);
+                        }
+
+                        // --- INPUT MENU (non bloquant) ---
+                        _menu?.PumpOnce();
+
+                        if (_menu == null || !_menu.IsOpen)
+                        {
+                            inputPlayer = Console.ReadLine();
+                        }
+                        else
+                        {
+                            System.Threading.Thread.Sleep(10);
+                        }
                         break;
                     case GameState.GState.FIGHT:
                         break;
@@ -123,6 +180,66 @@ namespace Roflue
 
             //_entityManager.GetSorcerer().StatsManager.Heal(10);
             //_gameState.ChangeState(GameState.GState.DUNGEON);
+        }
+
+        private void InitInventoryAndItems()
+        {
+            _inventory = new Inventory();
+
+            var allItems = new List<Item>
+            {
+                new Item(
+                    id: 100,
+                    name: "Potion de Soin",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.Bonus,
+                    description: "Récupère 20 HP"
+                ),
+                new Item(
+                    id: 101,
+                    name: "Potion de Force",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.Bonus,
+                    description: "Gagne 20 de Force"
+                ),
+                new Item(
+                    id: 102,
+                    name: "Potion de Ralentissement",
+                    pos: new Vector2(0, 0),
+                    valeur: 20,
+                    type: ItemUsageType.Malus,
+                    description: "Perd 20 Vitesse (ennemis)"
+                ),
+                new Item(
+                    id: 103,
+                    name: "Artefact Maudit",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.Consommable,
+                    description: "Met les HP de l’adversaire à 0"
+                ),
+                new Item(
+                    id: 104,
+                    name: "Clef en Fer",
+                    pos: new Vector2(0, 0),
+                    valeur: 0,
+                    type: ItemUsageType.Ressource,
+                    description: "Ouvre une porte"
+                ),
+            };
+
+            _inventory.RegisterAllItems(allItems);
+
+            _inventory.RestoreQuantitiesByName(new Dictionary<string, int>
+            {
+                ["Potion de Soin"] = 20,
+                ["Potion de Force"] = 5,
+                ["Potion de Ralentissement"] = 5,
+                ["Artefact Maudit"] = 1,
+                ["Clef en Fer"] = 3,
+            });
         }
     }
 }

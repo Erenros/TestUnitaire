@@ -8,7 +8,7 @@ using static Roflue.EntityManager;
 
 namespace Roflue
 {
-    internal sealed class EntityManager
+    public sealed class EntityManager
     {
         public enum entityType
         {
@@ -19,7 +19,6 @@ namespace Roflue
             PNJ,
             ITEM,
             PROPS
-                //other object
         }
 
         private static EntityManager _instance;
@@ -52,7 +51,7 @@ namespace Roflue
             Entity newEntity = new Entity(_entityList.Count, name, pos, scale, entityTypeEnum);
 
             _entityList.Add(entityTypeEnum, newEntity);
-            Console.WriteLine(newEntity.EntityType);
+            //Console.WriteLine(newEntity.EntityType);
         }
         
         //Duplication of code.. but easier to use no ?
