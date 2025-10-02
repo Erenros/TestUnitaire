@@ -1,4 +1,4 @@
-﻿using FF7_Temporary;
+﻿using GameConsole.MenusSystem;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,24 +13,23 @@ namespace Roflue
 
         public Vector2 moveInputs = new Vector2();
 
-        public void HandleInput(GameState.GState gameState)
+        public void HandleInput(GameState.GState gameState, MenuManager menumanager)
         {
-            ConsoleKey key = Console.ReadKey(false).Key;
+            
+            ConsoleKey key = Console.ReadKey(true).Key;
 
             switch (gameState)
             {
-                case GameState.GState.MAINMENU:
-                    break;
-                case GameState.GState.TEAMMENU:
-                    break;
-                case GameState.GState.DUNGEON:
+                case GameState.GState.EXPLORATION:
                     ReadMoveInput(key);
+                    break;
+                case GameState.GState.MENU:
                     break;
                 case GameState.GState.FIGHT:
                     break;
-                case GameState.GState.EXIT:
-                    break;
             }
+
+            menumanager.HandleActiveMenuInput(key);
         }
 
         private void ReadMoveInput(ConsoleKey key)

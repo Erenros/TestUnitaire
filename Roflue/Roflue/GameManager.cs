@@ -31,20 +31,12 @@ namespace Roflue
 
         private Map _gamemap;
         private ImageParser _imageParser;
-        private MapRenderer _maprenderer;
+        private MapManager _mapmanager;
         private InputManager _inputManager;
-        private MenuManager _menu;
+        private MenuManager _menuManager;
         private Inventory _inventory;
 
         public Inventory GetInventoryRef() => _inventory;
-
-        EntityManager _entityManager;
-        Grid _grid;
-        GameState _gameState;
-        Map _gamemap;
-        ImageParser _imageParser;
-        MapManager _mapmanager;
-        InputManager _inputManager;
 
         private static GameManager _instance;
         public static GameManager Instance
@@ -86,9 +78,9 @@ namespace Roflue
 
             Console.CursorVisible = false;
 
-            
-            _menu = new MenuManager(menuHeight: 8);
-            _menu.Open();
+
+            _menuManager = new MenuManager(menuHeight: 8);
+            _menuManager.Open();
             InitInventoryAndItems();
         }
 
@@ -96,36 +88,37 @@ namespace Roflue
         {
             List<Vector2> ennemyspawnpoints = _mapmanager.GetEnnemySpawnPoints();
 
-            _entityManager.CreateEntity(EntityManager.entityType.ENNEMI, "b", ennemyspawnpoints[0], new Vector2(1, 1));
-            //_grid = new Grid(7, 3);
+            _entityManager.CreateEntity(EntityManager.entityType.ENNEMY, "LEM2ChaN", ennemyspawnpoints[0], new Vector2(1, 1));
             Fighter sorcerer = _entityManager.GetSorcerer();
 
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
+            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", _mapmanager.GetPlayerSpawnPoint(), new Vector2(1, 1));
 
             string inputPlayer;
             Entity Player = _entityManager.GetPlayer();
-            _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a",
-                _maprenderer.GetPlayerSpawnPoint(), new Vector2(1, 1));
 
             _entityManager.GetKnight().StatsManager.Heal(10f);
 
-            _menu?.Open();
+            _gameState.ChangeState(GameState.GState.EXPLORATION);
 
             while (_gameState.ActualGameState != GameState.GState.EXIT)
             {
-                _gameState.ChangeState(GameState.GState.DUNGEON);
-                //_gameState.ChangeState(GameState.GState.FIGHT);
 
-                _inputManager.HandleInput(_gameState.ActualGameState);
+                if (_menuManager != null && _menuManager.IsOpen)
+                {
+                    if (_menuManager.CurrentIndex == MenuManager.IndexMenu.MAIN && _gameState.ActualGameState != GameState.GState.EXPLORATION)
+                    {
+                        _gameState.ChangeState(GameState.GState.EXPLORATION);
+                    }
+                    else if (_menuManager.CurrentIndex != MenuManager.IndexMenu.MAIN && _gameState.ActualGameState != GameState.GState.MENU)
+                    {
+                        _gameState.ChangeState(GameState.GState.MENU);
+                    }
+                }
+
 
                 switch (_gameState.ActualGameState)
                 {
                     case GameState.GState.EXPLORATION:
-                        if (_menu == null || _menu.CurrentIndex == MenuManager.IndexMenu.MAIN)
-                        {
-                            Vector2 playerPos = _entityManager.GetPlayer().Pos;
-                            _maprenderer.printgame(playerPos.X, playerPos.Y);
-                        }
 
                         Player.Pos += _inputManager.moveInputs;
                         if (_mapmanager.HitWall(Player.Pos))
@@ -134,17 +127,6 @@ namespace Roflue
                         }
                         _mapmanager.printmap(Player.Pos.X, Player.Pos.Y);
 
-                        // --- INPUT MENU (non bloquant) ---
-                        _menu?.PumpOnce();
-
-                        if (_menu == null || !_menu.IsOpen)
-                        {
-                            inputPlayer = Console.ReadLine();
-                        }
-                        else
-                        {
-                            System.Threading.Thread.Sleep(10);
-                        }
                         break;
 
                     case GameState.GState.MENU:
@@ -157,43 +139,11 @@ namespace Roflue
                         
                         break;
                 }
-                _menu?.PumpOnce();
 
-                if (_menu != null && _menu.IsOpen)
-                {
-                    if (_menu.CurrentIndex == MenuManager.IndexMenu.MAIN &&
-                        _gameState.ActualGameState != GameState.GState.EXPLORATION)
-                    {
-                        _gameState.ChangeState(GameState.GState.EXPLORATION);
-                    }
-                    else if (_menu.CurrentIndex != MenuManager.IndexMenu.MAIN &&
-                             _gameState.ActualGameState != GameState.GState.MENU)
-                    {
-                        _gameState.ChangeState(GameState.GState.MENU);
-                    }
-                }
-                else
-                {
-                    if (_gameState.ActualGameState == GameState.GState.MENU)
-                        _gameState.ChangeState(GameState.GState.EXPLORATION);
-                }
+                
 
-                if (_menu == null || !_menu.IsOpen)
-                {
-                    string inputPlayer = Console.ReadLine();
-                    if (_gameState.ActualGameState == GameState.GState.EXPLORATION)
-                    {
-                        //input exploration
-                    }
-                    else if (_gameState.ActualGameState == GameState.GState.FIGHT)
-                    {
-                        //input fight
-                    }
-                }
-                else
-                {
-                    System.Threading.Thread.Sleep(10);
-                }
+
+                _inputManager.HandleInput(_gameState.ActualGameState, _menuManager);
             }
         }
 
@@ -219,7 +169,7 @@ namespace Roflue
         public void GameOver()
         {
             _gameState.ChangeState(GameState.GState.EXPLORATION);
-            _menu?.Open();
+            _menuManager?.Open();
         }
 
 
@@ -310,15 +260,15 @@ namespace Roflue
             _knight = _entityManager.GetKnight();
             _ennemy = _entityManager.GetEnnemy();
 
-            var spawn = _maprenderer.GetPlayerSpawnPoint();
+            var spawn = _mapmanager.GetPlayerSpawnPoint();
             _entityManager.CreateEntity(EntityManager.entityType.PLAYER, "a", spawn, new Vector2(1, 1));
 
 
             InitInventoryAndItems();
 
             _gameState = new GameState();
-            _menu?.SwitchMenu(MenuManager.IndexMenu.MAIN);
-            _menu?.Open();
+            _menuManager?.SwitchMenu(MenuManager.IndexMenu.MAIN);
+            _menuManager?.Open();
 
             Console.Clear();
         }

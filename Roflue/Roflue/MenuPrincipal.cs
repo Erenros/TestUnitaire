@@ -17,7 +17,7 @@ namespace GameConsole.MenusSystem
             FillMenuArea(ConsoleColor.Black, ConsoleColor.Gray);
 
             string line1 = "1 :  INVENTORY    2 :   TEAM    3 :   PARAMETER";
-            string line2 = "MOVEMENT:    Z    Q    S    D";
+            string line2 = "MOVEMENT:    Arrow Keys";
 
             int areaLeft = 1;
             int areaRight = Console.WindowWidth - 2;
@@ -35,9 +35,9 @@ namespace GameConsole.MenusSystem
             WriteAt(x2, y2, line2, ConsoleColor.Black, ConsoleColor.Gray);
         }
 
-        public override void HandleInput(ConsoleKeyInfo key)
+        public override void HandleInput(ConsoleKey key)
         {
-            switch (key.Key)
+            switch (key)
             {
                 case ConsoleKey.D1:
                 case ConsoleKey.NumPad1:

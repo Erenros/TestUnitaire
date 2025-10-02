@@ -84,42 +84,13 @@ namespace GameConsole.MenusSystem
             return IndexMenu.MAIN;
         }
 
-        public void Run()
-        {
-            if (!IsOpen) Open();
-
-            while (IsOpen)
-            {
-                if (_menus.TryGetValue(CurrentIndex, out var menu) && menu.IsActive)
-                {
-                    if (Console.KeyAvailable)
-                    {
-                        var key = Console.ReadKey(intercept: true);
-                        menu.HandleInput(key);
-                    }
-                    else
-                    {
-                        System.Threading.Thread.Sleep(10);
-                    }
-                }
-                else
-                {
-                    System.Threading.Thread.Sleep(10);
-                }
-            }
-        }
-
         // Boucle d’attente d’input non bloquante.
-        public void PumpOnce()
+        public void HandleActiveMenuInput(ConsoleKey key)
         {
             if (!IsOpen) return;
             if (!_menus.TryGetValue(CurrentIndex, out var menu) || !menu.IsActive) return;
 
-            if (Console.KeyAvailable)
-            {
-                var key = Console.ReadKey(intercept: true);
-                menu.HandleInput(key);
-            }
+            menu.HandleInput(key);
         }
 
         public string GetName(IndexMenu index) => _names.TryGetValue(index, out var n) ? n : index.ToString();

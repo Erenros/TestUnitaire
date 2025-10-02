@@ -79,7 +79,7 @@ namespace Roflue
             {
                 for (int j = 0; j < _map.Width; j++)
                 {
-                    Color pixel = _map.pixels[i * _map.Width + j];
+                    Color pixel = _map.Pixels[i * _map.Width + j];
                     _r = pixel.R;
                     _g = pixel.G;
                     _b = pixel.B;
@@ -158,7 +158,7 @@ namespace Roflue
 
         public bool HitWall(Vector2 pos)
         {
-            Color pixel = _map.pixels[(int)pos.Y * _map.Width + (int)pos.X];
+            Color pixel = _map.Pixels[(int)pos.Y * _map.Width + (int)pos.X];
             _r = pixel.R;
             _g = pixel.G;
             _b = pixel.B;

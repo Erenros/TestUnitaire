@@ -41,7 +41,7 @@ namespace Roflue
 
             CreateKnight("cheval lier", new Vector2(5, 5), new Vector2(1, 1), ElementType.FIRE);
             CreateSorcerer("magichien", new Vector2(10, 5), new Vector2(2, 2), ElementType.GROUND);
-            CreateEnnemy("MeGaMiNd", new Vector2(10, 5), new Vector2(2, 2), ElementType.ELECTRIC);
+            //CreateEnnemy("MeGaMiNd", new Vector2(10, 5), new Vector2(2, 2), ElementType.ELECTRIC);
         }
 
         private Dictionary<entityType, Entity> _entityList;

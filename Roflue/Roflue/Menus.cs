@@ -14,7 +14,7 @@ namespace GameConsole.MenusSystem
         public virtual void Activate() => IsActive = true;
         public virtual void Deactivate() => IsActive = false;
         public abstract void Draw();
-        public abstract void HandleInput(ConsoleKeyInfo key);
+        public abstract void HandleInput(ConsoleKey key);
 
         protected void WriteAt(int x, int y, string text,
             ConsoleColor? fg = null, ConsoleColor? bg = null)
