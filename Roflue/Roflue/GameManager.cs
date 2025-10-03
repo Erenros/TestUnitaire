@@ -241,7 +241,7 @@ namespace Roflue
                                     break;
 
                                 case 7:
-                                    FinishTurn();
+                                    FleeFight();
                                     break;
 
                                 default:
@@ -523,5 +523,30 @@ namespace Roflue
         {
             return _gameState;
         }
+
+        private void FleeFight()
+        {
+            if (_ennemy == null)
+            {
+                IsFightStarted = false;
+                _gameState.ChangeState(GameState.GState.EXPLORATION);
+                _menuManager?.Open(MenuManager.IndexMenu.MAIN);
+                Console.Clear();
+                return;
+            }
+            var es = _ennemy.StatsManager;
+            es.SetActualStat(ActualStat.ACTUAL_HP, es.GetMaxStat(MaxStatType.HP));
+            es.SetActualStat(ActualStat.ACTUAL_MANA, es.GetMaxStat(MaxStatType.MANA));
+            _ennemy.Activate();
+
+            _player.Pos += new Vector2(-1, 0);
+
+            IsFightStarted = false;
+            _gameState.ChangeState(GameState.GState.EXPLORATION);
+
+            Console.Clear();
+            _menuManager?.Open(MenuManager.IndexMenu.MAIN);
+        }
+
     }
 }
