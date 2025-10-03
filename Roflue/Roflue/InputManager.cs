@@ -12,11 +12,13 @@ namespace Roflue
     {
 
         public Vector2 moveInputs = new Vector2();
+        public ConsoleKey FightKey;
 
         public void HandleInput(GameState.GState gameState, MenuManager menumanager)
         {
 
             ConsoleKey key = ConsoleKey.None;
+            FightKey = ConsoleKey.None;
             moveInputs = Vector2.Zero;
 
             if (!Console.KeyAvailable)
@@ -34,6 +36,7 @@ namespace Roflue
                 case GameState.GState.MENU:
                     break;
                 case GameState.GState.FIGHT:
+                    ReadFightInput(key);
                     break;
             }
 
@@ -59,6 +62,10 @@ namespace Roflue
             {
                 moveInputs.Y = -1;
             }
+        }
+        private void ReadFightInput(ConsoleKey key)
+        {
+            FightKey = key;
         }
     }
 }

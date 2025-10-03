@@ -74,6 +74,10 @@ namespace GameConsole.MenusSystem
             if (key == ConsoleKey.Escape)
             {
                 Console.Clear();
+                if(GameManager.Instance.GetGameState().ActualGameState == GameState.GState.FIGHT)
+                {
+                    Manager.Close();
+                }
                 Manager.SwitchMenu(MenuManager.IndexMenu.MAIN);
 
                 return;

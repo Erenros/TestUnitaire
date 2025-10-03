@@ -56,12 +56,12 @@ namespace GameConsole.MenusSystem
             _menus[IndexMenu.USEITEM] = new MenuUseItem(this);
         }
 
-        public void Open()
+        public void Open(IndexMenu idx)
         {
             if (IsOpen) return;
 
             IsOpen = true;
-            SwitchMenu(IndexMenu.MAIN);
+            SwitchMenu(idx);
         }
 
         public void Close()

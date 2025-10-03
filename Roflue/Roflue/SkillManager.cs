@@ -54,11 +54,11 @@ namespace Roflue
             _heal = new Skill(SkillName.HEAL, "Heal regain health, woah", 5, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.WATER);
             _trucDeOuf = new Skill(SkillName.TRUCDEOUF, "On est la hein", 1000, 50, 10, Skill.AuthorizedFighter.PLAYER, ElementType.GROUND);
             _basicAttack = new Skill(SkillName.BASICATTACK, "Just deal small amount of damage", 1, 100, 0, Skill.AuthorizedFighter.PLAYER, ElementType.GROUND);
-            _waterAttack = new Skill(SkillName.WATERATTACK, "bloup bloup", 1000, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.WATER);
-            _electricAttack = new Skill(SkillName.ELECTRICATTACK, "kirua hairstyle", 1000, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.ELECTRIC);
-            _groundAttack = new Skill(SkillName.GROUNDATTACK, "hound ground", 1000, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.GROUND);
-            _grassAttack = new Skill(SkillName.GRASSATTACK, "smoke this plant bro", 1000, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.GRASS);
-            _fireAttack = new Skill(SkillName.FIREBALL, "smoke this plant bro", 1000, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.FIRE);
+            _waterAttack = new Skill(SkillName.WATERATTACK, "bloup bloup", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.WATER);
+            _electricAttack = new Skill(SkillName.ELECTRICATTACK, "kirua hairstyle", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.ELECTRIC);
+            _groundAttack = new Skill(SkillName.GROUNDATTACK, "hound ground", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.GROUND);
+            _grassAttack = new Skill(SkillName.GRASSATTACK, "smoke this plant bro", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.GRASS);
+            _fireAttack = new Skill(SkillName.FIREBALL, "smoke this plant bro", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.FIRE);
             _basicAttackEnnemy = new Skill(SkillName.BASICATTACKENNEMY, "Just deal small amount of damage", 1, 100, 0, Skill.AuthorizedFighter.ENNEMY, ElementType.GROUND);
 
             AllSkills.Add(_fireBall);
@@ -150,25 +150,41 @@ namespace Roflue
 
         private bool CheckEnoughMana(Fighter caster, Fighter target, int index)
         {
-            if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < caster.ListLearnedSkill[index].ManaCost)
+            foreach(Skill casterskill in caster.ListLearnedSkill)
             {
-                Console.WriteLine($"{caster.Name} not enough mana for {caster.ListLearnedSkill[index].Name} ! Cast BasicAttack instead !");
-                BasicAttack(caster, target);
-                return false;
+                if(casterskill.Name == (SkillName)index)
+                {
+                    if (caster.StatsManager.GetActualStat(ActualStat.ACTUAL_MANA) < casterskill.ManaCost)
+                    {
+                        //Console.WriteLine($"{caster.Name} not enough mana for {caster.ListLearnedSkill[index].Name} ! Cast BasicAttack instead !");
+                        BasicAttack(caster, target); //Launch basic if no mana
+                        return false;
+                    }
+                    return true;
+                }
             }
-
-            return true;
+            BasicAttack(caster, target); //Launch basic if not found
+            return false;
         }
 
         private bool CheckEnoughAccuracy(Fighter caster, Fighter target, int index)
         {
-            if (caster.ListLearnedSkill[index].Accuracy < rand.Next(101))
+            foreach (Skill casterskill in caster.ListLearnedSkill)
             {
-                Console.WriteLine($"{caster.Name} Miss {caster.ListLearnedSkill[index].Name} !");
-                return false;
-            }
+                if (casterskill.Name == (SkillName)index)
+                {
+                    if (casterskill.Accuracy < rand.Next(101))
+                    {
+                        //Console.WriteLine($"{caster.Name} Miss {caster.ListLearnedSkill[index].Name} !");
+                        return false; //Gros L
+                    }
 
-            return true;
+                    return true;
+                }
+            }
+            BasicAttack(caster, target); //Launch basic if not found
+            return false;
+
         }
 
         private void FireBall(Fighter caster, Fighter target)

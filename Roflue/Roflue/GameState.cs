@@ -39,6 +39,7 @@ namespace Roflue
             if (toState == ActualGameState) return;
             if (_allow[(int)ActualGameState, (int)toState])
                 ActualGameState = toState;
+                
         }
     }
 }

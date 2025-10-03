@@ -78,14 +78,13 @@ namespace GameConsole.MenusSystem
             Console.ForegroundColor = border;
             Console.BackgroundColor = fill;
 
-            for (int y = Top; y < Top + MenuHeight; y++)
-            {
-                Console.SetCursorPosition(0, y);
-                Console.Write(new string(' ', Console.WindowWidth));
-            }
+            Console.SetCursorPosition(0, Top +1);
+            Console.Write("╔═════════════════════════════════════════════════════════╗║                                                         ║║                                                         ║║                                                         ║║                                                         ║║                                                         ║║                                                         ║╚═════════════════════════════════════════════════════════╝");
 
             Console.ForegroundColor = oldFg;
             Console.BackgroundColor = oldBg;
+
+
         }
 
         protected void WriteCenteredFull(string text, int rowY,

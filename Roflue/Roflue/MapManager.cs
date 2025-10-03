@@ -1,4 +1,5 @@
 using ConsoleApp2;
+using Pastel;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -34,6 +35,8 @@ namespace Roflue
         private float _displaysizex;
         private float _displaysizey;
 
+        public string Player;
+
         public MapManager(int wwidth,int wheight, Map Map,float displayx,float displayy)
         {
             _height = wheight;
@@ -44,6 +47,8 @@ namespace Roflue
             _displaysizey = displayy;
 
             blackbackgroundColor = "\x1b[48;2;0;0;0m";
+
+            Player = "°°";
         }
 
         public Vector2 GetPlayerSpawnPoint()
@@ -115,7 +120,7 @@ namespace Roflue
 
             for (int i = _iposy - _offsety; i < (_displaysizey + _iposy - _offsety); i++) //Vertical
             {
-                Console.SetCursorPosition((int)(_width / 4), (int)(_height / 4) + (i - _iposy + _offsety));
+                Console.SetCursorPosition((int)(_width / 4), (int)(_height / 4) + (i - _iposy + _offsety) - 1);
                 
                 for (int j = _iposx - _offsetx; j < (_displaysizex + _iposx - _offsetx); j++) //Horizontal
                 {
@@ -130,12 +135,8 @@ namespace Roflue
                     }
 
                     Color pixel = _map.Pixels[(i + _stuckcamy) * _map.Width + (j + _stuckcamx)];
-                    _r = pixel.R;
-                    _g = pixel.G;
-                    _b = pixel.B;
 
-
-                    text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "  ";
+                    text = "  ".PastelBg(pixel);
 
                     if (j == _iposx && i == _iposy) //hard coded player
                     {
@@ -144,7 +145,7 @@ namespace Roflue
                         _b = 255;
 
 
-                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "°°";
+                        text = Player.PastelBg(Color.FromArgb(_r,_g,_b));
                     }
                     else if (j == posEnnemy.X && i == posEnnemy.Y) //hard coded ennemy
                     {
@@ -153,7 +154,7 @@ namespace Roflue
                         _b = 0;
 
 
-                        text = "\x1b[48;2;" + _r + ";" + _g + ";" + _b + "m" + "òó";
+                        text = "òó".PastelBg(Color.FromArgb(_r, _g, _b));
                     }
 
 
@@ -162,8 +163,6 @@ namespace Roflue
                 }
                 Console.Write(blackbackgroundColor);
             }
-
-            Console.Write("");
             Console.SetCursorPosition(0,0);
         }
 
