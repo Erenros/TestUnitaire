@@ -14,6 +14,9 @@ namespace GameConsole.MenusSystem
             PARAMETER = 3,
             SAVE = 4,
             LOAD = 5,
+            STATS = 6,
+            SKILLS = 7,
+            USEITEM = 8
         }
 
         private readonly Dictionary<IndexMenu, string> _names = new()
@@ -24,6 +27,9 @@ namespace GameConsole.MenusSystem
             { IndexMenu.PARAMETER,  "Parameters"     },
             { IndexMenu.SAVE,       "Save"          },
             { IndexMenu.LOAD,       "Load"          },
+            { IndexMenu.STATS,      "Stats"         },
+            { IndexMenu.SKILLS,     "Skills"        },
+            { IndexMenu.USEITEM,     "UseItem"        }
         };
 
         private readonly Dictionary<IndexMenu, Menus> _menus;
@@ -45,6 +51,9 @@ namespace GameConsole.MenusSystem
             _menus[IndexMenu.PARAMETER] = new MenuParametre(this);
             _menus[IndexMenu.SAVE] = new MenuSave(this);
             _menus[IndexMenu.LOAD] = new MenuLoad(this);
+            _menus[IndexMenu.STATS] = new MenuStats(this);
+            _menus[IndexMenu.SKILLS] = new MenuSkills(this);
+            _menus[IndexMenu.USEITEM] = new MenuUseItem(this);
         }
 
         public void Open()
