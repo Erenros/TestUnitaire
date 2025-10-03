@@ -363,6 +363,13 @@ namespace Roflue
                 _ennemy.StatsManager.InitStatByEntityType(EntityManager.entityType.ENNEMY);
                 _ennemy.ListLearnedSkill.Clear();
 
+                _ennemy.Activate();
+
+                var enemySpawns = _mapmanager.GetEnnemySpawnPoints();
+                if (enemySpawns != null && enemySpawns.Count > 0)
+                    _ennemy.Pos = enemySpawns[0];
+                _ennemy.Scale = new Vector2(1, 1);
+
             }
 
             _inventory.InitInventoryAndItems();

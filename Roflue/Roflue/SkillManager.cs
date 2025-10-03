@@ -51,6 +51,7 @@ namespace Roflue
         private void InitAllSkills()
         {
             _fireBall = new Skill(SkillName.FIREBALL, "Fireball inflict damage", 20, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.FIRE);
+            _heal = new Skill(SkillName.HEAL, "Heal regain health, woah", 80, 100, 10, Skill.AuthorizedFighter.PLAYER, ElementType.WATER);
             _trucDeOuf = new Skill(SkillName.TRUCDEOUF, "On est la hein", 1000, 50, 10, Skill.AuthorizedFighter.PLAYER, ElementType.GROUND);
             _basicAttack = new Skill(SkillName.BASICATTACK, "Just deal small amount of damage", 1, 100, 0, Skill.AuthorizedFighter.PLAYER, ElementType.GROUND);
             _waterAttack = new Skill(SkillName.WATERATTACK, "bloup bloup", 10, 50, 10, Skill.AuthorizedFighter.ENNEMY, ElementType.WATER);
@@ -199,7 +200,6 @@ namespace Roflue
         {
             //Console.WriteLine($"{caster.Name} heal {target.Name} !");
 
-            target.StatsManager.Heal(_heal.Power);
             caster.StatsManager.Heal(_heal.Power);
         }
 
