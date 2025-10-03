@@ -189,7 +189,7 @@ namespace Roflue
 
         private void FireBall(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_fireBall.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_fireBall.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
@@ -198,14 +198,14 @@ namespace Roflue
 
         private void Heal(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} heal {target.Name} !");
+            //Console.WriteLine($"{caster.Name} heal {target.Name} !");
 
             target.StatsManager.Heal(_heal.Power);
         }
 
         private void TrucDeOuf(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} deals too much damage on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} deals too much damage on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
             target.StatsManager.TakeDamage(_trucDeOuf.Power * multiplierElem);
@@ -213,14 +213,14 @@ namespace Roflue
 
         private void BasicAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} deals small damage on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} deals small damage on {target.Name} !");
 
             target.StatsManager.TakeDamage(_basicAttack.Power);
         }
 
         private void WaterAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_waterAttack.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_waterAttack.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
@@ -229,7 +229,7 @@ namespace Roflue
 
         private void ElectricAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_electricAttack.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_electricAttack.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
@@ -238,7 +238,7 @@ namespace Roflue
 
         private void GroundAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_groundAttack.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_groundAttack.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
@@ -247,7 +247,7 @@ namespace Roflue
 
         private void GrassAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_grassAttack.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_grassAttack.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 
@@ -256,7 +256,7 @@ namespace Roflue
 
         private void FireAttack(Fighter caster, Fighter target)
         {
-            Console.WriteLine($"{caster.Name} cast {_fireAttack.Name} on {target.Name} !");
+            //Console.WriteLine($"{caster.Name} cast {_fireAttack.Name} on {target.Name} !");
 
             float multiplierElem = TypeComparator.GetMultiplierByCompareType(caster.ElemType, target.ElemType);
 

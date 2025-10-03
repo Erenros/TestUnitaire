@@ -45,13 +45,18 @@ namespace Roflue
 
 
         private Dictionary<ActualStat, float> _actualStats;
+
         public float GetActualStat(ActualStat stat) => _actualStats[stat];
         public void SetActualStat(ActualStat stat, float value) => _actualStats[stat] = value;
 
+
+        private EntityManager.entityType _entType;
         public void InitStatByEntityType(EntityManager.entityType entType)
         {
             _maxStats = new Dictionary<MaxStatType, float>();
             _actualStats = new Dictionary<ActualStat, float>();
+
+            _entType = entType;
 
             if (entType == EntityManager.entityType.SORCERER)
             {
@@ -106,7 +111,15 @@ namespace Roflue
 
             if (_actualStats[ActualStat.ACTUAL_HP] <= 0)
             {
-                GameManager.Instance.AddDeath();
+                if(_entType == EntityManager.entityType.ENNEMY)
+                {
+                    GameManager.Instance.playerWin();
+                }
+                else
+                {
+                    GameManager.Instance.AddDeath();
+                }
+                    
             }
         }
 

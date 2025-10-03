@@ -203,36 +203,40 @@ namespace Roflue
                                 case ConsoleKey.NumPad1:
                                     if(_activeFighter.ListLearnedSkill.Count > 0)
                                     {
-                                        _activeFighter.SkillManager.UseSkill(_activeFighter,_ennemy,0);
 
                                         FinishTurn();
+                                        _activeFighter.SkillManager.UseSkill(_activeFighter,_ennemy,0);
+
                                     }
                                     break;
                                 case ConsoleKey.D2:
                                 case ConsoleKey.NumPad2:
                                     if (_activeFighter.ListLearnedSkill.Count > 1)
                                     {
-                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 1);
 
                                         FinishTurn();
+                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 1);
+
                                     }
                                     break;
                                 case ConsoleKey.D3:
                                 case ConsoleKey.NumPad3:
                                     if (_activeFighter.ListLearnedSkill.Count > 2)
                                     {
-                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 2);
 
                                         FinishTurn();
+                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 2);
+
                                     }
                                     break;
                                 case ConsoleKey.D4:
                                 case ConsoleKey.NumPad4:
                                     if (_activeFighter.ListLearnedSkill.Count > 3)
                                     {
-                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 3);
 
                                         FinishTurn();
+                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 3);
+
                                     }
                                     break;
                                 case ConsoleKey.D5:
@@ -254,9 +258,8 @@ namespace Roflue
                         }
                         else
                         {
+                            FinishTurn();
                             _ennemy.SkillManager.EnnemyUseSkill(_ennemy, _activeFighter);
-                            if(_gameState.ActualGameState == GameState.GState.FIGHT)
-                                FinishTurn();
                         }
 
                         break;
@@ -306,8 +309,8 @@ namespace Roflue
 
         public void playerWin()
         {
-            //_entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
-            //_entityManager.GetSorcerer().StatsManager.LevelUp();
+            _entityManager.GetSorcerer().StatsManager.AddStat(ActualStat.ACTUAL_HP, 10);
+            _entityManager.GetSorcerer().StatsManager.LevelUp();
 
             //sorcerer.SkillManager.UseSkill(sorcerer, _entityManager.GetEnnemy(), 0);
             //_sorcerer.SkillManager.LearnNewSkill(_sorcerer, 1);
@@ -319,7 +322,12 @@ namespace Roflue
             //Console.WriteLine(_entityManager.GetEnnemy().StatsManager.GetActualStat(ActualStat.ACTUAL_HP));
 
             //_entityManager.GetSorcerer().StatsManager.Heal(10);
-            //_gameState.ChangeState(GameState.GState.DUNGEON);
+
+            _player.Pos += new Vector2(-1,0);
+            Console.Clear();
+            IsFightStarted = false;
+            _gameState.ChangeState(GameState.GState.EXPLORATION);
+            _menuManager?.Open(MenuManager.IndexMenu.MAIN);
         }
 
 
