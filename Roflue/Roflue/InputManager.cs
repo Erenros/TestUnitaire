@@ -12,13 +12,13 @@ namespace Roflue
     {
 
         public Vector2 moveInputs = new Vector2();
-        public ConsoleKey FightKey;
+        public int FightKey = -1;
 
         public void HandleInput(GameState.GState gameState, MenuManager menumanager)
         {
 
             ConsoleKey key = ConsoleKey.None;
-            FightKey = ConsoleKey.None;
+            FightKey = -1;
             moveInputs = Vector2.Zero;
 
             if (!Console.KeyAvailable)
@@ -65,7 +65,43 @@ namespace Roflue
         }
         private void ReadFightInput(ConsoleKey key)
         {
-            FightKey = key;
+            switch (key)
+            {
+                case ConsoleKey.D0:
+                case ConsoleKey.NumPad0: FightKey = 0; break;
+
+                case ConsoleKey.D1:
+                case ConsoleKey.NumPad1: FightKey = 1; break;
+
+                case ConsoleKey.D2:
+                case ConsoleKey.NumPad2: FightKey = 2; break;
+
+                case ConsoleKey.D3:
+                case ConsoleKey.NumPad3: FightKey = 3; break;
+
+                case ConsoleKey.D4:
+                case ConsoleKey.NumPad4: FightKey = 4; break;
+
+                case ConsoleKey.D5:
+                case ConsoleKey.NumPad5: FightKey = 5; break;
+
+                case ConsoleKey.D6:
+                case ConsoleKey.NumPad6: FightKey = 6; break;
+
+                case ConsoleKey.D7:
+                case ConsoleKey.NumPad7: FightKey = 7; break;
+
+                case ConsoleKey.D8:
+                case ConsoleKey.NumPad8: FightKey = 8; break;
+
+                case ConsoleKey.D9:
+                case ConsoleKey.NumPad9: FightKey = 9; break;
+
+                default:
+                    FightKey = -1;
+                    break;
+            }
         }
+
     }
 }

@@ -105,7 +105,7 @@ namespace Roflue
             return spawnPoints;
         }
 
-        public void printmap(Vector2 posPlayer, Vector2 posEnnemy) //To change for a list if ennemy
+        public void printmap(Vector2 posPlayer, Vector2 posEnnemy, bool drawEnemy = true) //To change for a list if ennemy
         {
             _iposx = (int)posPlayer.X;
             _iposy = (int)posPlayer.Y;
@@ -147,7 +147,7 @@ namespace Roflue
 
                         text = Player.PastelBg(Color.FromArgb(_r,_g,_b));
                     }
-                    else if (j == posEnnemy.X && i == posEnnemy.Y) //hard coded ennemy
+                    else if (drawEnemy && j == posEnnemy.X && i == posEnnemy.Y) //hard coded ennemy
                     {
                         _r = 255;
                         _g = 0;

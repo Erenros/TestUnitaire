@@ -25,5 +25,9 @@ namespace Roflue
         public Vector2 Pos { get; set; } 
         public Vector2 Scale { get; set; } 
         public entityType EntityType { get; }
+
+        public bool IsActive { get; private set; } = true;
+        public void Deactivate() => IsActive = false;
+        public void Activate() => IsActive = true;
     }
 }

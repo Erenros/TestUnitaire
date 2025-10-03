@@ -175,12 +175,12 @@ namespace Roflue
                         {
                             _player.Pos -= _inputManager.moveInputs;
                         }
-                        if(_player.Pos == Ennemy.Pos)
+                        if(Ennemy.IsActive && _player.Pos == Ennemy.Pos)
                         {
                             _gameState.ChangeState(GameState.GState.FIGHT);
                             break;
                         }
-                        _mapmanager.printmap(_player.Pos, Ennemy.Pos);
+                        _mapmanager.printmap(_player.Pos, Ennemy.Pos, Ennemy.IsActive);
 
                         break;
 
@@ -199,63 +199,56 @@ namespace Roflue
                         {
                             switch (_inputManager.FightKey)
                             {
-                                case ConsoleKey.D1:
-                                case ConsoleKey.NumPad1:
-                                    if(_activeFighter.ListLearnedSkill.Count > 0)
+                                case 1:
+                                    if (_activeFighter.ListLearnedSkill.Count > 0)
                                     {
-
                                         FinishTurn();
-                                        _activeFighter.SkillManager.UseSkill(_activeFighter,_ennemy,0);
-
+                                        _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 0);
                                     }
                                     break;
-                                case ConsoleKey.D2:
-                                case ConsoleKey.NumPad2:
+
+                                case 2:
                                     if (_activeFighter.ListLearnedSkill.Count > 1)
                                     {
-
                                         FinishTurn();
                                         _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 1);
-
                                     }
                                     break;
-                                case ConsoleKey.D3:
-                                case ConsoleKey.NumPad3:
+
+                                case 3:
                                     if (_activeFighter.ListLearnedSkill.Count > 2)
                                     {
-
                                         FinishTurn();
                                         _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 2);
-
                                     }
                                     break;
-                                case ConsoleKey.D4:
-                                case ConsoleKey.NumPad4:
+
+                                case 4:
                                     if (_activeFighter.ListLearnedSkill.Count > 3)
                                     {
-
                                         FinishTurn();
                                         _activeFighter.SkillManager.UseSkill(_activeFighter, _ennemy, 3);
-
                                     }
                                     break;
-                                case ConsoleKey.D5:
-                                case ConsoleKey.NumPad5:
+
+                                case 5:
                                     SwitchCharacters();
                                     break;
-                                case ConsoleKey.D6:
-                                case ConsoleKey.NumPad6:
 
-                                    FinishTurn(); ;
+                                case 6:
+                                    FinishTurn();
                                     _menuManager.Open(MenuManager.IndexMenu.INVENTORY);
                                     break;
-                                case ConsoleKey.D7:
-                                case ConsoleKey.NumPad7:
 
+                                case 7:
                                     FinishTurn();
+                                    break;
+
+                                default:
                                     break;
                             }
                         }
+
                         else
                         {
                             FinishTurn();
@@ -326,6 +319,7 @@ namespace Roflue
             _player.Pos += new Vector2(-1,0);
             Console.Clear();
             IsFightStarted = false;
+            _ennemy.Deactivate();
             _gameState.ChangeState(GameState.GState.EXPLORATION);
             _menuManager?.Open(MenuManager.IndexMenu.MAIN);
         }
