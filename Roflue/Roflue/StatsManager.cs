@@ -125,8 +125,12 @@ namespace Roflue
 
         public void Heal(float added)
         {
-            _actualStats[ActualStat.ACTUAL_HP] += added;
+            if (added <= 0) return;
+            float max = _maxStats[MaxStatType.HP];
+            float cur = _actualStats[ActualStat.ACTUAL_HP];
+            _actualStats[ActualStat.ACTUAL_HP] = MathF.Min(max, cur + added);
         }
+
 
         public void LevelUp()
         {
